@@ -264,9 +264,12 @@
               </div>
 
               <div id="box-free" class="hidden space-y-2">
-                <p class="text-xs text-slate-600">1. Klik <b>Salin Prompt Pintar</b> → 2. Tempel ke Gemini/ChatGPT gratis → 3. Tempel hasilnya ke kotak di bawah:</p>
-                <button type="button" id="btn-copy-prompt" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-slate-700">📋 Salin Prompt Pintar</button>
-                <textarea id="f-manual-json" rows="3" placeholder="Tempel hasil JSON dari AI di sini..." class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono bg-white"></textarea>
+                <p class="text-xs text-slate-600">1. Klik <b>Salin Prompt Pintar</b> → 2. Tempel ke Gemini/ChatGPT gratis → 3. Salin jawaban AI (tombol Copy atau blok manual) & tempel di bawah:</p>
+                <div class="flex gap-2">
+                  <button type="button" id="btn-copy-prompt" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-slate-700">📋 Salin Prompt Pintar</button>
+                  <button type="button" id="btn-clear-json" class="bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg hover:bg-slate-300">🗑️ Bersihkan Kotak</button>
+                </div>
+                <textarea id="f-manual-json" rows="4" placeholder="Tempel seluruh hasil JSON dari Gemini / ChatGPT di sini..." class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono bg-white"></textarea>
               </div>
             </div>
 
@@ -344,7 +347,7 @@
     // =========================================================================
     // 1. KONFIGURASI LISENSI & DATA JENJANG/KELAS
     // =========================================================================
-    const VALID_ACCESS_CODE = "MODULPINTAR2026"; // Ubah kode lisensi produk Anda di sini
+    const VALID_ACCESS_CODE = "MODULPINTAR2026";
     const JENJANG_MAP = {
       "PAUD / TK": ["TK A (Fase Fondasi)", "TK B (Fase Fondasi)"],
       "SD / MI": ["Kelas 1 (Fase A)", "Kelas 2 (Fase A)", "Kelas 3 (Fase B)", "Kelas 4 (Fase B)", "Kelas 5 (Fase C)", "Kelas 6 (Fase C)"],
@@ -360,7 +363,6 @@
     let currentTab = "analisis";
     let editEnabled = false;
 
-    // Cek Sesi Login
     const savedSession = JSON.parse(localStorage.getItem("mp_session_v2") || "null");
     if (savedSession && savedSession.email) {
       showApp(savedSession.email);
@@ -395,7 +397,6 @@
       location.reload();
     });
 
-    // Navigasi Tab Utama
     function switchMainView(viewName) {
       document.querySelectorAll(".view-section").forEach(v => v.classList.add("hidden"));
       document.getElementById(`view-${viewName}`).classList.remove("hidden");
@@ -406,7 +407,6 @@
     }
     document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchMainView(b.dataset.view)));
 
-    // Dinamis Kelas sesuai Jenjang
     const jenjangSelect = document.getElementById("f-jenjang");
     const kelasSelect = document.getElementById("f-kelas");
     function updateKelasOptions() {
@@ -416,13 +416,17 @@
     jenjangSelect.addEventListener("change", updateKelasOptions);
     updateKelasOptions();
 
-    // Toggle Mode API vs Mode Gratis
     document.querySelectorAll("input[name='mode-ai']").forEach(r => {
       r.addEventListener("change", (e) => {
         const isApi = e.target.value === "api";
         document.getElementById("box-api").classList.toggle("hidden", !isApi);
         document.getElementById("box-free").classList.toggle("hidden", isApi);
       });
+    });
+
+    document.getElementById("btn-clear-json").addEventListener("click", () => {
+      document.getElementById("f-manual-json").value = "";
+      document.getElementById("status-error").classList.add("hidden");
     });
 
     // =========================================================================
@@ -461,7 +465,7 @@
     });
 
     // =========================================================================
-    // 3. PROMPT ENGINE & ANALISIS CP OTOMATIS
+    // 3. PROMPT ENGINE & SMART JSON AUTO-SANITIZER
     // =========================================================================
     function getFormMeta() {
       return {
@@ -484,8 +488,8 @@
       const menitPerPertemuan = meta.jpPerPertemuan * meta.durasiJp;
 
       const instruksiCp = meta.cpInput
-        ? `Gunakan Capaian Pembelajaran / Topik berikut sebagai acuan utama: "${meta.cpInput}"`
-        : `Pengguna TIDAK memasukkan teks CP secara manual. Tugas Anda: Lakukan pencarian & analisis mendalam berdasarkan regulasi kurikulum nasional Indonesia terbaru (BSKAP Kemendikbudristek / KMA Kemenag) untuk menemukan Capaian Pembelajaran (CP) atau Kompetensi Dasar (KD) resmi mata pelajaran "${meta.mapel}" jenjang "${meta.jenjang}" "${meta.kelas}" semester "${meta.semester}", lalu cantumkan teks CP/KD hasil analisis tersebut pada field "cpResmi".`;
+        ? `Gunakan Capaian Pembelajaran / Topik berikut sebagai acuan utama: "${meta.cpInput}". Jika pengguna hanya menulis nama topik singkat, lengkapi dengan rumusan Capaian Pembelajaran (CP) / KD resmi yang relevan pada field "cpResmi".`
+        : `Pengguna TIDAK memasukkan teks CP secara manual. Tugas Anda: Lakukan analisis mendalam berdasarkan regulasi kurikulum nasional Indonesia terbaru (BSKAP Kemendikbudristek / KMA Kemenag) untuk menemukan Capaian Pembelajaran (CP) atau Kompetensi Dasar (KD) resmi mata pelajaran "${meta.mapel}" jenjang "${meta.jenjang}" "${meta.kelas}" semester "${meta.semester}", lalu cantumkan teks CP/KD hasil analisis tersebut pada field "cpResmi".`;
 
       return `Anda adalah 1% Pakar Kurikulum Indonesia & Pengembang Perangkat Pembelajaran Profesional.
 Susun perangkat pembelajaran lengkap, siap cetak tanpa perlu diedit ulang, dengan spesifikasi berikut:
@@ -498,10 +502,10 @@ Susun perangkat pembelajaran lengkap, siap cetak tanpa perlu diedit ulang, denga
 - ${instruksiCp}
 
 KETENTUAN MUTLAK:
-1. Keluarkan HANYA JSON valid tanpa markdown \`\`\` atau teks di luar JSON.
+1. Keluarkan HANYA JSON valid dalam satu blok kode \`\`\`json ... \`\`\` tanpa teks penjelasan di luar blok kode.
 2. Sesuaikan istilah dengan kurikulum yang dipilih (jika K-13 gunakan KI/KD/Silabus/RPP; jika Kurikulum Merdeka/Deep Learning/KCB gunakan CP/TP/ATP/IKTP/Modul Ajar).
 3. Pastikan jumlah menit Pendahuluan + Inti + Penutup di SETIAP pertemuan berjumlah tepat ${menitPerPertemuan} menit.
-4. Buat ${meta.jumlahPertemuan} LKPD berbeda (1 per pertemuan). Setiap LKPD wajib memiliki ilustrasi <svg viewBox='0 0 400 200' xmlns='http://www.w3.org/2000/svg'>...</svg> yang edukatif, berwarna cerah, berisi diagram/bagan/ilustrasi nyata terkait materi pertemuan tersebut.
+4. Buat ${meta.jumlahPertemuan} LKPD berbeda (1 per pertemuan). Setiap LKPD wajib memiliki ilustrasi <svg viewBox='0 0 400 200' xmlns='http://www.w3.org/2000/svg'>...</svg> yang edukatif, berwarna cerah, berisi diagram/bagan/ilustrasi nyata terkait materi pertemuan tersebut (gunakan tanda kutip tunggal di dalam atribut SVG agar JSON tetap valid).
 
 FORMAT JSON WAJIB:
 {
@@ -571,11 +575,36 @@ FORMAT JSON WAJIB:
 }`;
     }
 
+    // PEMBERSIH JSON OTOMATIS (Anti &#x20;, &nbsp;, backslash \, dan markdown)
     function parseJsonSafe(raw) {
-      let clean = raw.trim().replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
-      const s = clean.indexOf("{");
-      const e = clean.lastIndexOf("}");
-      if (s !== -1 && e !== -1) clean = clean.substring(s, e + 1);
+      let clean = String(raw || "").trim();
+
+      // 1. Dekode entitas HTML seperti &#x20;, &#32;, &nbsp;, &quot;, &lt;, &gt;
+      const decoder = document.createElement("textarea");
+      decoder.innerHTML = clean;
+      clean = decoder.value;
+
+      // 2. Bersihkan non-breaking space (\u00A0) dan zero-width characters
+      clean = clean.replace(/[\u00A0\u200B-\u200D\uFEFF]/g, " ");
+
+      // 3. Hapus tanda backslash (\) di akhir baris akibat copy-paste manual
+      clean = clean.replace(/\\\s*(\r?\n)/g, "$1");
+      clean = clean.replace(/\\+\s*$/gm, "");
+
+      // 4. Hapus pembungkus blok kode markdown ```json ... ```
+      clean = clean.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
+
+      // 5. Potong tepat dari kurung kurawal buka pertama '{' sampai tutup terakhir '}'
+      const firstBrace = clean.indexOf("{");
+      const lastBrace = clean.lastIndexOf("}");
+      if (firstBrace === -1 || lastBrace === -1) {
+        throw new Error("Teks yang ditempel tidak mengandung struktur JSON yang valid.");
+      }
+      clean = clean.substring(firstBrace, lastBrace + 1);
+
+      // 6. Hapus koma berlebih sebelum tutup kurung (trailing comma) jika ada
+      clean = clean.replace(/,\s*([}\]])/g, "$1");
+
       return JSON.parse(clean);
     }
 
@@ -583,7 +612,7 @@ FORMAT JSON WAJIB:
       const meta = getFormMeta();
       if (!meta.mapel) return alert("Isi Mata Pelajaran terlebih dahulu.");
       navigator.clipboard.writeText(buildPrompt(meta));
-      alert("Prompt Pintar disalin! Tempel ke Gemini/ChatGPT gratis, lalu tempel hasilnya ke kotak di bawah.");
+      alert("Prompt Pintar berhasil disalin! Silakan tempel ke Gemini / ChatGPT gratis, lalu tempel jawabannya ke kotak di bawah.");
     });
 
     document.getElementById("gen-form").addEventListener("submit", async (e) => {
@@ -620,10 +649,14 @@ FORMAT JSON WAJIB:
           const json = await res.json();
           parsed = parseJsonSafe(json.candidates[0].content.parts[0].text);
         } else {
-          loadTxt.textContent = "Memproses hasil JSON...";
+          loadTxt.textContent = "Membersihkan & memproses hasil JSON...";
           const raw = document.getElementById("f-manual-json").value;
-          if (!raw.trim()) throw new Error("Tempelkan hasil JSON pada kotak yang tersedia.");
+          if (!raw.trim()) throw new Error("Tempelkan hasil JSON dari AI pada kotak yang tersedia.");
           parsed = parseJsonSafe(raw);
+        }
+
+        if (!parsed.analisisCpTp || !parsed.modulAjar) {
+          throw new Error("Data perangkat belum lengkap. Pastikan seluruh jawaban AI dari awal sampai kurung kurawal penutup '}' sudah tersalin.");
         }
 
         currentMeta = meta;
@@ -734,20 +767,20 @@ FORMAT JSON WAJIB:
         html += `
           <div class="space-y-2.5 text-sm">
             <p><b>A. Informasi Umum:</b> ${school.namaSekolah || "-"} | ${currentMeta.mapel} | ${currentMeta.kelas}</p>
-            <p><b>B. Profil Pelajar / Dimensi Lulusan:</b> ${m.profilPelajar}</p>
-            <p><b>C. Target Peserta Didik:</b> ${m.targetPesertaDidik}</p>
+            <p><b>B. Profil Pelajar / Dimensi Lulusan:</b> ${m.profilPelajar || "-"}</p>
+            <p><b>C. Target Peserta Didik:</b> ${m.targetPesertaDidik || "-"}</p>
             <p><b>D. Model & Pendekatan:</b> ${currentMeta.model} (${currentMeta.kurikulum})</p>
-            <p><b>E. Sarana & Prasarana:</b> ${m.saranaPrasarana}</p>
-            <p><b>F. Kondisi Awal Peserta Didik:</b> ${m.kondisiAwal}</p>
+            <p><b>E. Sarana & Prasarana:</b> ${m.saranaPrasarana || "-"}</p>
+            <p><b>F. Kondisi Awal Peserta Didik:</b> ${m.kondisiAwal || "-"}</p>
             <p><b>G. Capaian Pembelajaran (CP):</b> ${d.cpResmi || currentMeta.cpInput}</p>
             <p><b>H. Tujuan Pembelajaran:</b><br/>${(d.analisisCpTp || []).map((t, i) => `${i + 1}. ${t.tp}`).join("<br/>")}</p>
             <p><b>I. Indikator Ketercapaian:</b><br/>${(d.iktp || []).map((k, i) => `${i + 1}. ${k.indikator}`).join("<br/>")}</p>
-            <p><b>J. Pembelajaran Interdisipliner:</b> ${m.interdisipliner}</p>
-            <p><b>K. Pemahaman Bermakna:</b> ${m.pemahamanBermakna}</p>
+            <p><b>J. Pembelajaran Interdisipliner:</b> ${m.interdisipliner || "-"}</p>
+            <p><b>K. Pemahaman Bermakna:</b> ${m.pemahamanBermakna || "-"}</p>
             <p><b>L. Pertanyaan Pemantik:</b><br/>${(m.pertanyaanPemantik || []).map(q => `• ${q}`).join("<br/>")}</p>
-            <p><b>M. Persiapan Pembelajaran:</b> ${m.persiapan}</p>
-            <p><b>N. Asesmen Pembelajaran:</b> Diagnostik (${m.asesmen.diagnostik}); Formatif (${m.asesmen.formatif}); Sumatif (${m.asesmen.sumatif})</p>
-            <p><b>O. Pendekatan Deep Learning:</b><br/>• <i>Mindful:</i> ${m.deepLearning.mindful}<br/>• <i>Meaningful:</i> ${m.deepLearning.meaningful}<br/>• <i>Joyful:</i> ${m.deepLearning.joyful}</p>
+            <p><b>M. Persiapan Pembelajaran:</b> ${m.persiapan || "-"}</p>
+            <p><b>N. Asesmen Pembelajaran:</b> Diagnostik (${m.asesmen?.diagnostik || "-"}); Formatif (${m.asesmen?.formatif || "-"}); Sumatif (${m.asesmen?.sumatif || "-"})</p>
+            <p><b>O. Pendekatan Deep Learning:</b><br/>• <i>Mindful:</i> ${m.deepLearning?.mindful || "-"}<br/>• <i>Meaningful:</i> ${m.deepLearning?.meaningful || "-"}<br/>• <i>Joyful:</i> ${m.deepLearning?.joyful || "-"}</p>
             <p><b>P. Langkah-Langkah Pembelajaran Per Pertemuan:</b></p>
           </div>`;
 
@@ -758,9 +791,9 @@ FORMAT JSON WAJIB:
               <table>
                 <thead><tr><th width="22%">Tahap & Durasi</th><th width="39%">Aktivitas Guru</th><th width="39%">Aktivitas Peserta Didik</th></tr></thead>
                 <tbody>
-                  <tr><td><b>Pendahuluan</b><br/>(${p.pendahuluan.menit} Menit)</td><td>${p.pendahuluan.guru}</td><td>${p.pendahuluan.siswa}</td></tr>
-                  <tr><td><b>Kegiatan Inti</b><br/>(${p.inti.menit} Menit)</td><td>${p.inti.guru}</td><td>${p.inti.siswa}</td></tr>
-                  <tr><td><b>Penutup</b><br/>(${p.penutup.menit} Menit)</td><td>${p.penutup.guru}</td><td>${p.penutup.siswa}</td></tr>
+                  <tr><td><b>Pendahuluan</b><br/>(${p.pendahuluan?.menit || 15} Menit)</td><td>${p.pendahuluan?.guru || "-"}</td><td>${p.pendahuluan?.siswa || "-"}</td></tr>
+                  <tr><td><b>Kegiatan Inti</b><br/>(${p.inti?.menit || 60} Menit)</td><td>${p.inti?.guru || "-"}</td><td>${p.inti?.siswa || "-"}</td></tr>
+                  <tr><td><b>Penutup</b><br/>(${p.penutup?.menit || 15} Menit)</td><td>${p.penutup?.guru || "-"}</td><td>${p.penutup?.siswa || "-"}</td></tr>
                 </tbody>
               </table>
             </div>`;
@@ -768,10 +801,10 @@ FORMAT JSON WAJIB:
 
         html += `
           <div class="space-y-2 text-sm mt-3">
-            <p><b>Q. Diferensiasi:</b> Konten (${m.diferensiasi.konten}); Proses (${m.diferensiasi.proses}); Produk (${m.diferensiasi.produk})</p>
-            <p><b>R. Pengayaan:</b> ${m.pengayaan}</p>
-            <p><b>S. Remedial:</b> ${m.remedial}</p>
-            <p><b>T. Refleksi:</b> Guru (${m.refleksiGuru}) | Siswa (${m.refleksiSiswa})</p>
+            <p><b>Q. Diferensiasi:</b> Konten (${m.diferensiasi?.konten || "-"}); Proses (${m.diferensiasi?.proses || "-"}); Produk (${m.diferensiasi?.produk || "-"})</p>
+            <p><b>R. Pengayaan:</b> ${m.pengayaan || "-"}</p>
+            <p><b>S. Remedial:</b> ${m.remedial || "-"}</p>
+            <p><b>T. Refleksi:</b> Guru (${m.refleksiGuru || "-"}) | Siswa (${m.refleksiSiswa || "-"})</p>
             <p><b>U. Glosarium:</b><br/>${(m.glosarium || []).map(g => `• <b>${g.istilah}:</b> ${g.definisi}`).join("<br/>")}</p>
             <p><b>V. Daftar Pustaka:</b><br/>${(m.daftarPustaka || []).join("<br/>")}</p>
           </div>` + signatureHtml();
@@ -911,10 +944,10 @@ FORMAT JSON WAJIB:
           ["Sarana & Prasarana", m.saranaPrasarana],
           ["Capaian Pembelajaran", currentData.cpResmi || currentMeta.cpInput],
           ["Pemahaman Bermakna", m.pemahamanBermakna],
-          ["Deep Learning", `Mindful: ${m.deepLearning.mindful} | Meaningful: ${m.deepLearning.meaningful} | Joyful: ${m.deepLearning.joyful}`],
-          ["Asesmen", `Diagnostik: ${m.asesmen.diagnostik} | Formatif: ${m.asesmen.formatif} | Sumatif: ${m.asesmen.sumatif}`],
-          ["Diferensiasi", `Konten: ${m.diferensiasi.konten} | Proses: ${m.diferensiasi.proses} | Produk: ${m.diferensiasi.produk}`],
-          ["Pengayaan & Remedial", `Pengayaan: ${m.pengayaan}\nRemedial: ${m.remedial}`]
+          ["Deep Learning", `Mindful: ${m.deepLearning?.mindful || "-"} | Meaningful: ${m.deepLearning?.meaningful || "-"} | Joyful: ${m.deepLearning?.joyful || "-"}`],
+          ["Asesmen", `Diagnostik: ${m.asesmen?.diagnostik || "-"} | Formatif: ${m.asesmen?.formatif || "-"} | Sumatif: ${m.asesmen?.sumatif || "-"}`],
+          ["Diferensiasi", `Konten: ${m.diferensiasi?.konten || "-"} | Proses: ${m.diferensiasi?.proses || "-"} | Produk: ${m.diferensiasi?.produk || "-"}`],
+          ["Pengayaan & Remedial", `Pengayaan: ${m.pengayaan || "-"}\nRemedial: ${m.remedial || "-"}`]
         ].forEach(([k, v]) => {
           children.push(new Paragraph({ children: [new TextRun({ text: `${k}: `, bold: true, size: 20 }), new TextRun({ text: String(v || "-"), size: 20 })] }));
         });
@@ -926,9 +959,9 @@ FORMAT JSON WAJIB:
               width: { size: 100, type: WidthType.PERCENTAGE },
               rows: [
                 new TableRow({ children: ["Tahap", "Aktivitas Guru", "Aktivitas Siswa"].map(h => cell(h, true)) }),
-                new TableRow({ children: [`Pendahuluan (${p.pendahuluan.menit} mnt)`, p.pendahuluan.guru, p.pendahuluan.siswa].map(v => cell(v)) }),
-                new TableRow({ children: [`Inti (${p.inti.menit} mnt)`, p.inti.guru, p.inti.siswa].map(v => cell(v)) }),
-                new TableRow({ children: [`Penutup (${p.penutup.menit} mnt)`, p.penutup.guru, p.penutup.siswa].map(v => cell(v)) })
+                new TableRow({ children: [`Pendahuluan (${p.pendahuluan?.menit || 15} mnt)`, p.pendahuluan?.guru, p.pendahuluan?.siswa].map(v => cell(v)) }),
+                new TableRow({ children: [`Inti (${p.inti?.menit || 60} mnt)`, p.inti?.guru, p.inti?.siswa].map(v => cell(v)) }),
+                new TableRow({ children: [`Penutup (${p.penutup?.menit || 15} mnt)`, p.penutup?.guru, p.penutup?.siswa].map(v => cell(v)) })
               ]
             })
           );
@@ -958,7 +991,6 @@ FORMAT JSON WAJIB:
         );
       }
 
-      // Kolom Pengesahan Kepala Sekolah & Guru
       const noB = { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE } };
       children.push(
         new Paragraph({ text: "" }),
