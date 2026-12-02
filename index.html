@@ -13,7 +13,7 @@
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #0f172a; }
 
-    /* Kertas Dokumen Standar A4/F4 */
+    /* Kertas Dokumen Standar F4 / A4 */
     .doc-paper {
       background: #ffffff;
       max-width: 215mm;
@@ -31,6 +31,10 @@
     .doc-paper th, .doc-paper td { border: 1px solid #000000; padding: 6px 8px; vertical-align: top; }
     .doc-paper th { background-color: #dbeafe; font-weight: bold; text-align: center; }
     .doc-paper .no-border td { border: none !important; padding: 2px 4px; }
+
+    /* Kop Surat Resmi dengan Logo */
+    .kop-table { width: 100%; border-bottom: 3px double #000000; margin-bottom: 14px; padding-bottom: 8px; }
+    .kop-table td { border: none !important; vertical-align: middle; }
 
     /* Desain LKPD Buku Aktivitas Siswa */
     .lkpd-card {
@@ -111,7 +115,7 @@
       <nav class="flex-1 p-3 space-y-1 flex md:block overflow-x-auto">
         <button data-view="buat" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-800 text-white">✨ Buat Perangkat</button>
         <button data-view="hasil" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-900">📄 Hasil & Unduh</button>
-        <button data-view="sekolah" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-900">🏫 Profil Sekolah</button>
+        <button data-view="sekolah" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-900">🏫 Profil & Logo Sekolah</button>
         <button data-view="riwayat" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-900">📁 Riwayat Tersimpan</button>
       </nav>
       <div class="p-4 border-t border-blue-900 text-xs">
@@ -131,6 +135,9 @@
               <h2 class="text-xl md:text-2xl font-extrabold text-slate-900">Buat Perangkat Pembelajaran Otomatis</h2>
               <p class="text-xs md:text-sm text-slate-500 mt-0.5">Cukup pilih mata pelajaran & isi alokasi waktu — AI otomatis menganalisis CP/KD resmi dan menyusun 6 dokumen siap cetak.</p>
             </div>
+            <button type="button" onclick="switchMainView('sekolah')" class="text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-2 rounded-xl hover:bg-blue-100">
+              🏫 Atur Kop & Logo Sekolah
+            </button>
           </div>
 
           <form id="gen-form" class="space-y-5">
@@ -210,7 +217,7 @@
               </div>
             </div>
 
-            <!-- Baris 3: Alokasi Waktu (Input Utama Guru) -->
+            <!-- Baris 3: Alokasi Waktu -->
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-blue-50/80 p-4 rounded-xl border border-blue-100">
               <div>
                 <label class="block text-xs font-bold text-blue-950 mb-1">Jumlah Pertemuan <span class="text-red-500">*</span></label>
@@ -236,7 +243,7 @@
               </div>
             </div>
 
-            <!-- Baris 4: Topik / CP Opsional (AI Otomatis Riset jika dikosongkan) -->
+            <!-- Baris 4: Topik / CP Opsional -->
             <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 space-y-2">
               <div class="flex items-center justify-between">
                 <label class="text-xs font-extrabold text-emerald-950">Topik Materi / Capaian Pembelajaran (Opsional — Otomatis Dianalisis AI)</label>
@@ -245,7 +252,7 @@
               <textarea id="f-cp" rows="2" placeholder="Biarkan KOSONG agar AI otomatis mencari & menganalisis Capaian Pembelajaran (CP) / KD resmi sesuai Mapel & Kelas di atas, atau tulis topik spesifik jika diinginkan..." class="w-full border border-emerald-200 rounded-xl p-3 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
             </div>
 
-            <!-- Koneksi AI (Mode API Key Otomatis & Mode Prompt Gratis) -->
+            <!-- Koneksi AI -->
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-extrabold text-slate-700 uppercase">Mesin AI Pembuat Perangkat:</span>
@@ -264,7 +271,7 @@
               </div>
 
               <div id="box-free" class="hidden space-y-2">
-                <p class="text-xs text-slate-600">1. Klik <b>Salin Prompt Pintar</b> → 2. Tempel ke Gemini/ChatGPT gratis → 3. Salin jawaban AI (tombol Copy atau blok manual) & tempel di bawah:</p>
+                <p class="text-xs text-slate-600">1. Klik <b>Salin Prompt Pintar</b> → 2. Tempel ke Gemini/ChatGPT gratis → 3. Salin jawaban AI & tempel di bawah:</p>
                 <div class="flex gap-2">
                   <button type="button" id="btn-copy-prompt" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-slate-700">📋 Salin Prompt Pintar</button>
                   <button type="button" id="btn-clear-json" class="bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg hover:bg-slate-300">🗑️ Bersihkan Kotak</button>
@@ -311,24 +318,44 @@
         </div>
       </section>
 
-      <!-- VIEW 3: PROFIL SEKOLAH -->
+      <!-- VIEW 3: PROFIL & UPLOAD LOGO SEKOLAH -->
       <section id="view-sekolah" class="view-section hidden max-w-3xl mx-auto">
         <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
-          <h2 class="text-xl font-extrabold text-slate-900 mb-1">Identitas Sekolah & Guru</h2>
-          <p class="text-xs text-slate-500 mb-5">Data ini otomatis tercetak pada kop surat dan lembar pengesahan seluruh dokumen.</p>
+          <h2 class="text-xl font-extrabold text-slate-900 mb-1">Identitas & Logo Sekolah / Madrasah</h2>
+          <p class="text-xs text-slate-500 mb-5">Logo dan identitas ini otomatis tercetak rapi di kop surat & pengesahan file Word (.docx) dan PDF.</p>
+
+          <!-- Upload Logo Sekolah -->
+          <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row items-center gap-4">
+            <div class="w-24 h-24 rounded-xl bg-white border border-slate-300 flex items-center justify-center overflow-hidden shrink-0 p-1">
+              <img id="logo-preview" src="" alt="Logo" class="hidden max-w-full max-h-full object-contain" />
+              <span id="logo-placeholder" class="text-[11px] text-slate-400 text-center font-semibold">Belum ada logo</span>
+            </div>
+            <div class="flex-1 space-y-2 text-center sm:text-left">
+              <div class="text-sm font-bold text-slate-900">Logo Sekolah / Instansi (PNG / JPG)</div>
+              <p class="text-xs text-slate-600">Unggah logo sekolah Anda agar kop surat perangkat ajar langsung tampil resmi.</p>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                <label class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer transition">
+                  📤 Pilih File Logo
+                  <input type="file" id="s-logo-input" accept="image/png, image/jpeg, image/webp" class="hidden" />
+                </label>
+                <button type="button" id="btn-remove-logo" class="bg-red-50 text-red-600 text-xs font-bold px-3 py-2 rounded-lg hover:bg-red-100">Hapus Logo</button>
+              </div>
+            </div>
+          </div>
+
           <form id="school-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div><label class="block text-xs font-bold mb-1">Nama Yayasan (Opsional)</label><input id="s-yayasan" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Nama Sekolah / Madrasah</label><input id="s-nama" required placeholder="Contoh: SMA Islam Plus Musthofa Kamal" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">Nama Yayasan / Dinas (Baris 1 Kop)</label><input id="s-yayasan" placeholder="Contoh: PEMERINTAH PROVINSI / YAYASAN..." class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">Nama Sekolah / Madrasah (Baris 2 Kop) <span class="text-red-500">*</span></label><input id="s-nama" required placeholder="Contoh: SMA ISLAM PLUS MUSTHOFA KAMAL" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
             <div><label class="block text-xs font-bold mb-1">NPSN</label><input id="s-npsn" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
             <div><label class="block text-xs font-bold mb-1">Akreditasi</label><input id="s-akreditasi" placeholder="A" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div class="md:col-span-2"><label class="block text-xs font-bold mb-1">Alamat Sekolah</label><input id="s-alamat" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Kota / Kabupaten</label><input id="s-kota" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Nama Guru Mata Pelajaran</label><input id="s-guru" required placeholder="Contoh: M. Riadi, S.Pd., Gr" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
+            <div class="md:col-span-2"><label class="block text-xs font-bold mb-1">Alamat Lengkap Sekolah</label><input id="s-alamat" placeholder="Jl. Pendidikan No. 1, Kec. ..., Kab. ..." class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">Kota / Kabupaten (Untuk Tanggal TTD)</label><input id="s-kota" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">Nama Guru Mata Pelajaran <span class="text-red-500">*</span></label><input id="s-guru" required placeholder="Contoh: M. Riadi, S.Pd., Gr" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
             <div><label class="block text-xs font-bold mb-1">NIP / NUPTK Guru</label><input id="s-nip-guru" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Nama Kepala Sekolah</label><input id="s-kepsek" required class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">Nama Kepala Sekolah <span class="text-red-500">*</span></label><input id="s-kepsek" required class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
             <div><label class="block text-xs font-bold mb-1">NIP Kepala Sekolah</label><input id="s-nip-kepsek" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
             <div class="md:col-span-2 pt-2">
-              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm">💾 Simpan Profil Sekolah</button>
+              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm shadow">💾 Simpan Identitas & Logo Sekolah</button>
             </div>
           </form>
         </div>
@@ -356,14 +383,14 @@
       "SMK / MAK": ["Kelas 10 (Fase E)", "Kelas 11 (Fase F)", "Kelas 12 (Fase F)"]
     };
 
-    let school = JSON.parse(localStorage.getItem("mp_school_v2") || "{}");
-    let historyDocs = JSON.parse(localStorage.getItem("mp_history_v2") || "[]");
+    let school = JSON.parse(localStorage.getItem("mp_school_v3") || "{}");
+    let historyDocs = JSON.parse(localStorage.getItem("mp_history_v3") || "[]");
     let currentMeta = null;
     let currentData = null;
     let currentTab = "analisis";
     let editEnabled = false;
 
-    const savedSession = JSON.parse(localStorage.getItem("mp_session_v2") || "null");
+    const savedSession = JSON.parse(localStorage.getItem("mp_session_v3") || "null");
     if (savedSession && savedSession.email) {
       showApp(savedSession.email);
     }
@@ -378,7 +405,7 @@
         err.classList.remove("hidden");
         return;
       }
-      localStorage.setItem("mp_session_v2", JSON.stringify({ email, loginAt: Date.now() }));
+      localStorage.setItem("mp_session_v3", JSON.stringify({ email, loginAt: Date.now() }));
       showApp(email);
     });
 
@@ -386,25 +413,25 @@
       document.getElementById("gate-screen").classList.add("hidden");
       document.getElementById("main-app").classList.remove("hidden");
       document.getElementById("active-user-email").textContent = email;
-      const savedKey = localStorage.getItem("mp_gemini_key_v2");
+      const savedKey = localStorage.getItem("mp_gemini_key_v3");
       if (savedKey) document.getElementById("f-apikey").value = savedKey;
       populateSchoolForm();
       renderHistory();
     }
 
     document.getElementById("btn-logout").addEventListener("click", () => {
-      localStorage.removeItem("mp_session_v2");
+      localStorage.removeItem("mp_session_v3");
       location.reload();
     });
 
-    function switchMainView(viewName) {
+    window.switchMainView = function(viewName) {
       document.querySelectorAll(".view-section").forEach(v => v.classList.add("hidden"));
       document.getElementById(`view-${viewName}`).classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach(b => {
         b.classList.remove("bg-blue-800", "text-white");
         if (b.dataset.view === viewName) b.classList.add("bg-blue-800", "text-white");
       });
-    }
+    };
     document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchMainView(b.dataset.view)));
 
     const jenjangSelect = document.getElementById("f-jenjang");
@@ -430,9 +457,62 @@
     });
 
     // =========================================================================
-    // 2. PROFIL SEKOLAH
+    // 2. UPLOAD LOGO & PROFIL SEKOLAH (KOMPRES OTOMATIS KE PNG)
     // =========================================================================
+    function updateLogoPreviewUI() {
+      const img = document.getElementById("logo-preview");
+      const ph = document.getElementById("logo-placeholder");
+      if (school.logoDataUrl) {
+        img.src = school.logoDataUrl;
+        img.classList.remove("hidden");
+        ph.classList.add("hidden");
+      } else {
+        img.src = "";
+        img.classList.add("hidden");
+        ph.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("s-logo-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          // Ubah ukuran logo ke max 180px agar ringan & tajam di Word/PDF
+          const canvas = document.createElement("canvas");
+          const maxDim = 180;
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; } }
+          else { if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; } }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          school.logoDataUrl = canvas.toDataURL("image/png");
+          school.logoWidth = w;
+          school.logoHeight = h;
+          localStorage.setItem("mp_school_v3", JSON.stringify(school));
+          updateLogoPreviewUI();
+          if (currentData) renderDocTab(currentTab);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btn-remove-logo").addEventListener("click", () => {
+      delete school.logoDataUrl;
+      delete school.logoWidth;
+      delete school.logoHeight;
+      localStorage.setItem("mp_school_v3", JSON.stringify(school));
+      updateLogoPreviewUI();
+      if (currentData) renderDocTab(currentTab);
+    });
+
     function populateSchoolForm() {
+      updateLogoPreviewUI();
       if (!school.namaSekolah) return;
       document.getElementById("s-yayasan").value = school.namaYayasan || "";
       document.getElementById("s-nama").value = school.namaSekolah || "";
@@ -449,6 +529,7 @@
     document.getElementById("school-form").addEventListener("submit", (e) => {
       e.preventDefault();
       school = {
+        ...school,
         namaYayasan: document.getElementById("s-yayasan").value,
         namaSekolah: document.getElementById("s-nama").value,
         npsn: document.getElementById("s-npsn").value,
@@ -460,8 +541,9 @@
         namaKepalaSekolah: document.getElementById("s-kepsek").value,
         nipKepalaSekolah: document.getElementById("s-nip-kepsek").value
       };
-      localStorage.setItem("mp_school_v2", JSON.stringify(school));
-      alert("Profil Sekolah & Guru tersimpan!");
+      localStorage.setItem("mp_school_v3", JSON.stringify(school));
+      if (currentData) renderDocTab(currentTab);
+      alert("Identitas & Logo Sekolah berhasil disimpan!");
     });
 
     // =========================================================================
@@ -575,36 +657,21 @@ FORMAT JSON WAJIB:
 }`;
     }
 
-    // PEMBERSIH JSON OTOMATIS (Anti &#x20;, &nbsp;, backslash \, dan markdown)
     function parseJsonSafe(raw) {
       let clean = String(raw || "").trim();
-
-      // 1. Dekode entitas HTML seperti &#x20;, &#32;, &nbsp;, &quot;, &lt;, &gt;
       const decoder = document.createElement("textarea");
       decoder.innerHTML = clean;
       clean = decoder.value;
-
-      // 2. Bersihkan non-breaking space (\u00A0) dan zero-width characters
       clean = clean.replace(/[\u00A0\u200B-\u200D\uFEFF]/g, " ");
-
-      // 3. Hapus tanda backslash (\) di akhir baris akibat copy-paste manual
-      clean = clean.replace(/\\\s*(\r?\n)/g, "$1");
-      clean = clean.replace(/\\+\s*$/gm, "");
-
-      // 4. Hapus pembungkus blok kode markdown ```json ... ```
+      clean = clean.replace(/\\\s*(\r?\n)/g, "$1").replace(/\\+\s*$/gm, "");
       clean = clean.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
-
-      // 5. Potong tepat dari kurung kurawal buka pertama '{' sampai tutup terakhir '}'
       const firstBrace = clean.indexOf("{");
       const lastBrace = clean.lastIndexOf("}");
       if (firstBrace === -1 || lastBrace === -1) {
         throw new Error("Teks yang ditempel tidak mengandung struktur JSON yang valid.");
       }
       clean = clean.substring(firstBrace, lastBrace + 1);
-
-      // 6. Hapus koma berlebih sebelum tutup kurung (trailing comma) jika ada
       clean = clean.replace(/,\s*([}\]])/g, "$1");
-
       return JSON.parse(clean);
     }
 
@@ -631,7 +698,7 @@ FORMAT JSON WAJIB:
         if (mode === "api") {
           const apiKey = document.getElementById("f-apikey").value.trim();
           if (!apiKey) throw new Error("Masukkan Gemini API Key Anda atau gunakan Mode Gratis.");
-          localStorage.setItem("mp_gemini_key_v2", apiKey);
+          localStorage.setItem("mp_gemini_key_v3", apiKey);
 
           loadTxt.textContent = `AI sedang menganalisis CP/KD resmi ${meta.mapel} (${meta.kelas}) & menyusun 6 perangkat ajar...`;
           const res = await fetch(`[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$){encodeURIComponent(apiKey)}`, {
@@ -656,14 +723,14 @@ FORMAT JSON WAJIB:
         }
 
         if (!parsed.analisisCpTp || !parsed.modulAjar) {
-          throw new Error("Data perangkat belum lengkap. Pastikan seluruh jawaban AI dari awal sampai kurung kurawal penutup '}' sudah tersalin.");
+          throw new Error("Data perangkat belum lengkap. Pastikan seluruh jawaban AI sudah tersalin.");
         }
 
         currentMeta = meta;
         currentData = parsed;
 
         historyDocs.unshift({ id: Date.now(), meta, data: parsed, createdAt: new Date().toLocaleDateString("id-ID") });
-        localStorage.setItem("mp_history_v2", JSON.stringify(historyDocs.slice(0, 20)));
+        localStorage.setItem("mp_history_v3", JSON.stringify(historyDocs.slice(0, 20)));
         renderHistory();
 
         renderDocTab("analisis");
@@ -677,15 +744,24 @@ FORMAT JSON WAJIB:
     });
 
     // =========================================================================
-    // 4. PREVIEW 6 DOKUMEN RAPI
+    // 4. PREVIEW 6 DOKUMEN RAPI + KOP LOGO SEKOLAH
     // =========================================================================
     function headerHtml(judul) {
+      const logoCell = school.logoDataUrl
+        ? `<td width="15%" style="text-align:center;"><img src="${school.logoDataUrl}" style="max-height:68px; max-width:68px; margin:0 auto;" /></td>`
+        : "";
+
       return `
-        <div class="text-center border-b-2 border-black pb-2 mb-4">
-          ${school.namaYayasan ? `<div class="font-bold text-xs uppercase">${school.namaYayasan}</div>` : ""}
-          <div class="font-bold text-lg uppercase">${school.namaSekolah || "PEMERINTAH PROVINSI / YAYASAN PENDIDIKAN"}</div>
-          <div class="text-xs">${school.alamat || "Alamat Sekolah"} ${school.npsn ? `| NPSN: ${school.npsn}` : ""} ${school.akreditasi ? `| Akreditasi: ${school.akreditasi}` : ""}</div>
-        </div>
+        <table class="kop-table">
+          <tr>
+            ${logoCell}
+            <td style="text-align:center;">
+              ${school.namaYayasan ? `<div style="font-weight:bold; font-size:11pt; text-transform:uppercase;">${school.namaYayasan}</div>` : ""}
+              <div style="font-weight:bold; font-size:14pt; text-transform:uppercase; letter-spacing:0.5px;">${school.namaSekolah || "PEMERINTAH PROVINSI / YAYASAN PENDIDIKAN"}</div>
+              <div style="font-size:9.5pt;">${school.alamat || "Alamat Sekolah"} ${school.npsn ? `| NPSN: ${school.npsn}` : ""} ${school.akreditasi ? `| Akreditasi: ${school.akreditasi}` : ""}</div>
+            </td>
+          </tr>
+        </table>
         <div class="text-center font-bold text-base uppercase mb-4">${judul}<br/>TAHUN PELAJARAN ${currentMeta.tahunPelajaran}</div>
         <table class="no-border mb-4 text-sm">
           <tr><td width="22%"><b>Mata Pelajaran</b></td><td width="28%">: ${currentMeta.mapel}</td><td width="22%"><b>Kurikulum</b></td><td>: ${currentMeta.kurikulum}</td></tr>
@@ -880,7 +956,7 @@ FORMAT JSON WAJIB:
     document.querySelectorAll(".tab-doc").forEach(b => b.addEventListener("click", () => renderDocTab(b.dataset.tab)));
 
     // =========================================================================
-    // 5. EKSPOR WORD (.DOCX), PDF, EXCEL (.CSV), DAN ZIP LENGKAP
+    // 5. EKSPOR WORD (.DOCX) STANDAR DINAS RAPI + LOGO + ANTI-TERPOTONG
     // =========================================================================
     document.getElementById("btn-edit").addEventListener("click", (e) => {
       editEnabled = !editEnabled;
@@ -889,123 +965,366 @@ FORMAT JSON WAJIB:
       e.target.textContent = editEnabled ? "✅ Selesai Edit" : "✏️ Edit";
     });
 
+    function dataUrlToUint8Array(dataUrl) {
+      const base64 = dataUrl.split(",")[1];
+      const bin = atob(base64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+
     async function createDocxFile(type) {
-      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, ShadingType, BorderStyle } = window.docx;
-      const cell = (txt, head = false) => new TableCell({
-        shading: head ? { type: ShadingType.CLEAR, fill: "DBEAFE" } : undefined,
-        children: [new Paragraph({ children: [new TextRun({ text: String(txt || "-"), bold: head, size: 20 })] })]
+      const {
+        Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+        WidthType, AlignmentType, ShadingType, BorderStyle, ImageRun
+      } = window.docx;
+
+      const FONT_NAME = "Times New Roman";
+      const cellMargin = { top: 100, bottom: 100, left: 130, right: 130 };
+      const tableBorders = {
+        top: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+        bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+        left: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+        right: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+        insideHorizontal: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+        insideVertical: { style: BorderStyle.SINGLE, size: 4, color: "000000" }
+      };
+      const noBorder = {
+        top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE },
+        left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE },
+        insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE }
+      };
+
+      const pText = (txt, opts = {}) => new Paragraph({
+        alignment: opts.align || AlignmentType.LEFT,
+        spacing: { before: opts.before || 40, after: opts.after || 80, line: 276 },
+        pageBreakBefore: opts.pageBreak || false,
+        children: [new TextRun({
+          text: String(txt || "-"),
+          font: FONT_NAME,
+          size: opts.size || 22, // 11pt
+          bold: opts.bold || false,
+          italics: opts.italics || false,
+          underline: opts.underline ? {} : undefined,
+          color: opts.color || "000000"
+        })]
       });
 
-      const children = [
-        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: (school.namaSekolah || "PERANGKAT PEMBELAJARAN").toUpperCase(), bold: true, size: 26 })] }),
-        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${school.alamat || ""} | ${currentMeta.mapel} — ${currentMeta.kelas} (${currentMeta.semester} ${currentMeta.tahunPelajaran})`, size: 19 })] }),
-        new Paragraph({ text: "" })
-      ];
+      const makeCell = (txt, isHeader = false, widthPct = null, center = false) => new TableCell({
+        width: widthPct ? { size: widthPct, type: WidthType.PERCENTAGE } : undefined,
+        margins: cellMargin,
+        shading: isHeader ? { type: ShadingType.CLEAR, fill: "D9E1F2" } : undefined,
+        children: [new Paragraph({
+          alignment: (isHeader || center) ? AlignmentType.CENTER : AlignmentType.LEFT,
+          spacing: { before: 20, after: 20, line: 250 },
+          children: [new TextRun({
+            text: String(txt || "-"),
+            font: FONT_NAME,
+            size: 20, // 10pt di dalam tabel agar proporsional
+            bold: isHeader
+          })]
+        })]
+      });
 
-      if (type === "analisis") {
+      const children = [];
+
+      // KOP SURAT RESMI DENGAN LOGO (JIKA DIUNGGAH)
+      const kopRowCells = [];
+      if (school.logoDataUrl) {
+        const imgBytes = dataUrlToUint8Array(school.logoDataUrl);
+        const targetH = 64;
+        const ratio = (school.logoWidth || 100) / (school.logoHeight || 100);
+        const targetW = Math.round(targetH * ratio);
+        kopRowCells.push(new TableCell({
+          width: { size: 15, type: WidthType.PERCENTAGE },
+          borders: { top: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.DOUBLE, size: 12, color: "000000" } },
+          children: [new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new ImageRun({ data: imgBytes, transformation: { width: targetW, height: targetH } })]
+          })]
+        }));
+      }
+
+      kopRowCells.push(new TableCell({
+        width: { size: school.logoDataUrl ? 85 : 100, type: WidthType.PERCENTAGE },
+        borders: { top: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.DOUBLE, size: 12, color: "000000" } },
+        children: [
+          ...(school.namaYayasan ? [pText(school.namaYayasan.toUpperCase(), { align: AlignmentType.CENTER, bold: true, size: 22, before: 0, after: 20 })] : []),
+          pText((school.namaSekolah || "NAMA SEKOLAH / MADRASAH").toUpperCase(), { align: AlignmentType.CENTER, bold: true, size: 28, before: 0, after: 20 }),
+          pText(`${school.alamat || "Alamat Sekolah"} ${school.npsn ? `| NPSN: ${school.npsn}` : ""} ${school.akreditasi ? `| Akreditasi: ${school.akreditasi}` : ""}`, { align: AlignmentType.CENTER, size: 18, before: 0, after: 80 })
+        ]
+      }));
+
+      children.push(
+        new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [new TableRow({ children: kopRowCells })] }),
+        new Paragraph({ text: "" })
+      );
+
+      // BLOK JUDUL & IDENTITAS MATA PELAJARAN RAPI (TABEL TANPA GARIS)
+      const addDocTitleAndMeta = (judulDok) => {
         children.push(
-          new Paragraph({ children: [new TextRun({ text: "1. ANALISIS CAPAIAN PEMBELAJARAN (CP) MENJADI TUJUAN PEMBELAJARAN (TP)", bold: true, size: 24 })] }),
-          new Paragraph({ children: [new TextRun({ text: `CP/KD: ${currentData.cpResmi || currentMeta.cpInput}`, italics: true, size: 20 })] }),
+          pText(judulDok, { align: AlignmentType.CENTER, bold: true, size: 24, before: 40, after: 20 }),
+          pText(`TAHUN PELAJARAN ${currentMeta.tahunPelajaran}`, { align: AlignmentType.CENTER, bold: true, size: 22, before: 0, after: 140 }),
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: noBorder,
             rows: [
-              new TableRow({ children: ["No", "Elemen", "Konten", "Kompetensi", "Tujuan Pembelajaran (TP)"].map(h => cell(h, true)) }),
-              ...(currentData.analisisCpTp || []).map(r => new TableRow({ children: [r.no, r.elemen, r.konten, r.kompetensi, r.tp].map(v => cell(v)) }))
+              new TableRow({ children: [
+                new TableCell({ width: { size: 22, type: WidthType.PERCENTAGE }, children: [pText("Mata Pelajaran", { bold: true, size: 21, before: 10, after: 10 })] }),
+                new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, children: [pText(`: ${currentMeta.mapel}`, { size: 21, before: 10, after: 10 })] }),
+                new TableCell({ width: { size: 20, type: WidthType.PERCENTAGE }, children: [pText("Kurikulum", { bold: true, size: 21, before: 10, after: 10 })] }),
+                new TableCell({ width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText(`: ${currentMeta.kurikulum}`, { size: 21, before: 10, after: 10 })] })
+              ]}),
+              new TableRow({ children: [
+                new TableCell({ children: [pText("Jenjang / Kelas", { bold: true, size: 21, before: 10, after: 10 })] }),
+                new TableCell({ children: [pText(`: ${currentMeta.jenjang} / ${currentMeta.kelas}`, { size: 21, before: 10, after: 10 })] }),
+                new TableCell({ children: [pText("Semester", { bold: true, size: 21, before: 10, after: 10 })] }),
+                new TableCell({ children: [pText(`: ${currentMeta.semester}`, { size: 21, before: 10, after: 10 })] })
+              ]}),
+              new TableRow({ children: [
+                new TableCell({ children: [pText("Alokasi Waktu", { bold: true, size: 21, before: 10, after: 10 })] }),
+                new TableCell({ children: [pText(`: ${currentMeta.jumlahPertemuan} Pertemuan (${currentMeta.jumlahPertemuan * currentMeta.jpPerPertemuan} JP)`, { size: 21, before: 10, after: 10 })] }),
+                new TableCell({ children: [pText("Guru Mapel", { bold: true, size: 21, before: 10, after: 10 })] }),
+                new TableCell({ children: [pText(`: ${school.namaGuru || "-"}`, { size: 21, before: 10, after: 10 })] })
+              ]})
+            ]
+          }),
+          new Paragraph({ text: "" })
+        );
+      };
+
+      if (type === "analisis") {
+        addDocTitleAndMeta("ANALISIS CAPAIAN PEMBELAJARAN (CP) MENJADI TUJUAN PEMBELAJARAN (TP)");
+        children.push(
+          pText("Capaian Pembelajaran (CP) / KD Hasil Analisis:", { bold: true, size: 21 }),
+          pText(currentData.cpResmi || currentMeta.cpInput, { italics: true, size: 21, after: 120 }),
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: tableBorders,
+            rows: [
+              new TableRow({
+                tableHeader: true, cantSplit: true,
+                children: [makeCell("No", true, 6), makeCell("Elemen / KI", true, 18), makeCell("Konten / Materi", true, 22), makeCell("Kompetensi", true, 22), makeCell("Tujuan Pembelajaran (TP)", true, 32)]
+              }),
+              ...(currentData.analisisCpTp || []).map(r => new TableRow({
+                cantSplit: true,
+                children: [makeCell(r.no, false, 6, true), makeCell(r.elemen, false, 18), makeCell(r.konten, false, 22), makeCell(r.kompetensi, false, 22), makeCell(r.tp, false, 32)]
+              }))
             ]
           })
         );
       } else if (type === "atp") {
+        addDocTitleAndMeta("ALUR TUJUAN PEMBELAJARAN (ATP) / SILABUS");
         children.push(
-          new Paragraph({ children: [new TextRun({ text: "2. ALUR TUJUAN PEMBELAJARAN (ATP)", bold: true, size: 24 })] }),
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: tableBorders,
             rows: [
-              new TableRow({ children: ["No", "Elemen", "CP Fase", "TP", "Alokasi", "Kata Kunci", "Profil Lulusan", "Materi"].map(h => cell(h, true)) }),
-              ...(currentData.atp || []).map(r => new TableRow({ children: [r.no, r.elemen, r.cpFase, r.tp, r.alokasiWaktu, r.kataKunci, r.profilLulusan, r.materiAjar].map(v => cell(v)) }))
+              new TableRow({
+                tableHeader: true, cantSplit: true,
+                children: [
+                  makeCell("No", true, 5), makeCell("Elemen", true, 12), makeCell("CP Fase", true, 16),
+                  makeCell("Tujuan Pembelajaran", true, 20), makeCell("Alokasi", true, 9),
+                  makeCell("Kata Kunci", true, 11), makeCell("Profil Lulusan", true, 13), makeCell("Materi Ajar", true, 14)
+                ]
+              }),
+              ...(currentData.atp || []).map(r => new TableRow({
+                cantSplit: true,
+                children: [
+                  makeCell(r.no, false, 5, true), makeCell(r.elemen, false, 12), makeCell(r.cpFase, false, 16),
+                  makeCell(r.tp, false, 20), makeCell(r.alokasiWaktu, false, 9, true),
+                  makeCell(r.kataKunci, false, 11), makeCell(r.profilLulusan, false, 13), makeCell(r.materiAjar, false, 14)
+                ]
+              }))
             ]
           })
         );
       } else if (type === "iktp") {
+        addDocTitleAndMeta("INDIKATOR KETERCAPAIAN TUJUAN PEMBELAJARAN (IKTP)");
         children.push(
-          new Paragraph({ children: [new TextRun({ text: "3. INDIKATOR KETERCAPAIAN TUJUAN PEMBELAJARAN (IKTP)", bold: true, size: 24 })] }),
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: tableBorders,
             rows: [
-              new TableRow({ children: ["No", "ATP", "Indikator Ketercapaian", "Teknik Penilaian"].map(h => cell(h, true)) }),
-              ...(currentData.iktp || []).map(r => new TableRow({ children: [r.no, r.atp, r.indikator, r.keterangan].map(v => cell(v)) }))
+              new TableRow({
+                tableHeader: true, cantSplit: true,
+                children: [makeCell("No", true, 6), makeCell("Alur Tujuan Pembelajaran (ATP)", true, 30), makeCell("Indikator Ketercapaian", true, 42), makeCell("Teknik Penilaian", true, 22)]
+              }),
+              ...(currentData.iktp || []).map(r => new TableRow({
+                cantSplit: true,
+                children: [makeCell(r.no, false, 6, true), makeCell(r.atp, false, 30), makeCell(r.indikator, false, 42), makeCell(r.keterangan, false, 22)]
+              }))
             ]
-          })
+          }),
+          new Paragraph({ text: "" }),
+          pText("Kriteria Ketuntasan & Tindak Lanjut:", { bold: true, size: 21 }),
+          pText("• 0% – 40% : Belum mencapai tujuan, memerlukan intervensi penuh dan remedial.", { size: 20, before: 10, after: 20 }),
+          pText("• 41% – 65% : Belum mencapai tujuan, memerlukan perbaikan pada bagian tertentu.", { size: 20, before: 10, after: 20 }),
+          pText("• 66% – 85% : Sudah mencapai tujuan, dapat melanjutkan ke TP berikutnya.", { size: 20, before: 10, after: 20 }),
+          pText("• 86% – 100% : Sudah mencapai tujuan, diberikan pengayaan.", { size: 20, before: 10, after: 40 })
         );
       } else if (type === "modul") {
         const m = currentData.modulAjar;
-        children.push(new Paragraph({ children: [new TextRun({ text: `4. MODUL AJAR (${currentMeta.kurikulum.toUpperCase()})`, bold: true, size: 24 })] }));
-        [
-          ["Profil Pelajar / Lulusan", m.profilPelajar],
-          ["Sarana & Prasarana", m.saranaPrasarana],
-          ["Capaian Pembelajaran", currentData.cpResmi || currentMeta.cpInput],
-          ["Pemahaman Bermakna", m.pemahamanBermakna],
-          ["Deep Learning", `Mindful: ${m.deepLearning?.mindful || "-"} | Meaningful: ${m.deepLearning?.meaningful || "-"} | Joyful: ${m.deepLearning?.joyful || "-"}`],
-          ["Asesmen", `Diagnostik: ${m.asesmen?.diagnostik || "-"} | Formatif: ${m.asesmen?.formatif || "-"} | Sumatif: ${m.asesmen?.sumatif || "-"}`],
-          ["Diferensiasi", `Konten: ${m.diferensiasi?.konten || "-"} | Proses: ${m.diferensiasi?.proses || "-"} | Produk: ${m.diferensiasi?.produk || "-"}`],
-          ["Pengayaan & Remedial", `Pengayaan: ${m.pengayaan || "-"}\nRemedial: ${m.remedial || "-"}`]
-        ].forEach(([k, v]) => {
-          children.push(new Paragraph({ children: [new TextRun({ text: `${k}: `, bold: true, size: 20 }), new TextRun({ text: String(v || "-"), size: 20 })] }));
+        addDocTitleAndMeta(`MODUL AJAR / RPP (${currentMeta.kurikulum.toUpperCase()})`);
+        const bagianList = [
+          ["A. INFORMASI UMUM", `${school.namaSekolah || "-"} | Mapel: ${currentMeta.mapel} | Kelas/Fase: ${currentMeta.kelas} | Alokasi: ${currentMeta.jumlahPertemuan} Pertemuan (${currentMeta.jumlahPertemuan * currentMeta.jpPerPertemuan} JP)`],
+          ["B. DIMENSI PROFIL PELAJAR / LULUSAN", m.profilPelajar],
+          ["C. TARGET PESERTA DIDIK", m.targetPesertaDidik],
+          ["D. MODEL, PENDEKATAN & METODE", `${currentMeta.model} — ${currentMeta.kurikulum}`],
+          ["E. SARANA DAN PRASARANA", m.saranaPrasarana],
+          ["F. KONDISI AWAL PESERTA DIDIK", m.kondisiAwal],
+          ["G. CAPAIAN PEMBELAJARAN (CP)", currentData.cpResmi || currentMeta.cpInput],
+          ["H. TUJUAN PEMBELAJARAN (TP)", (currentData.analisisCpTp || []).map((t, i) => `${i + 1}. ${t.tp}`).join("\n")],
+          ["I. INDIKATOR KETERCAPAIAN (IKTP)", (currentData.iktp || []).map((k, i) => `${i + 1}. ${k.indikator}`).join("\n")],
+          ["J. PEMBELAJARAN INTERDISIPLINER", m.interdisipliner],
+          ["K. PEMAHAMAN BERMAKNA", m.pemahamanBermakna],
+          ["L. PERTANYAAN PEMANTIK", (m.pertanyaanPemantik || []).map(q => `• ${q}`).join("\n")],
+          ["M. PERSIAPAN PEMBELAJARAN", m.persiapan],
+          ["N. ASESMEN PEMBELAJARAN", `1. Diagnostik: ${m.asesmen?.diagnostik || "-"}\n2. Formatif: ${m.asesmen?.formatif || "-"}\n3. Sumatif: ${m.asesmen?.sumatif || "-"}`],
+          ["O. PENDEKATAN DEEP LEARNING", `• Mindful Learning: ${m.deepLearning?.mindful || "-"}\n• Meaningful Learning: ${m.deepLearning?.meaningful || "-"}\n• Joyful Learning: ${m.deepLearning?.joyful || "-"}`]
+        ];
+        bagianList.forEach(([judulBagian, isi]) => {
+          children.push(pText(judulBagian, { bold: true, size: 22, before: 100, after: 30 }));
+          String(isi || "-").split("\n").forEach(line => children.push(pText(line, { size: 21, before: 10, after: 30 })));
         });
+
+        children.push(pText("P. LANGKAH-LANGKAH PEMBELAJARAN PER PERTEMUAN", { bold: true, size: 22, before: 120, after: 60 }));
         (m.pertemuan || []).forEach(p => {
           children.push(
-            new Paragraph({ text: "" }),
-            new Paragraph({ children: [new TextRun({ text: `Pertemuan Ke-${p.pertemuanKe}: ${p.judul} (${p.materi})`, bold: true, size: 21 })] }),
+            pText(`Pertemuan Ke-${p.pertemuanKe}: ${p.judul} (Materi: ${p.materi})`, { bold: true, size: 21, before: 80, after: 40 }),
             new Table({
               width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: tableBorders,
               rows: [
-                new TableRow({ children: ["Tahap", "Aktivitas Guru", "Aktivitas Siswa"].map(h => cell(h, true)) }),
-                new TableRow({ children: [`Pendahuluan (${p.pendahuluan?.menit || 15} mnt)`, p.pendahuluan?.guru, p.pendahuluan?.siswa].map(v => cell(v)) }),
-                new TableRow({ children: [`Inti (${p.inti?.menit || 60} mnt)`, p.inti?.guru, p.inti?.siswa].map(v => cell(v)) }),
-                new TableRow({ children: [`Penutup (${p.penutup?.menit || 15} mnt)`, p.penutup?.guru, p.penutup?.siswa].map(v => cell(v)) })
+                new TableRow({ tableHeader: true, cantSplit: true, children: [makeCell("Tahap & Durasi", true, 22), makeCell("Aktivitas Guru", true, 39), makeCell("Aktivitas Peserta Didik", true, 39)] }),
+                new TableRow({ cantSplit: true, children: [makeCell(`Pendahuluan\n(${p.pendahuluan?.menit || 15} Menit)`, true, 22, true), makeCell(p.pendahuluan?.guru, false, 39), makeCell(p.pendahuluan?.siswa, false, 39)] }),
+                new TableRow({ cantSplit: true, children: [makeCell(`Kegiatan Inti\n(${p.inti?.menit || 60} Menit)`, true, 22, true), makeCell(p.inti?.guru, false, 39), makeCell(p.inti?.siswa, false, 39)] }),
+                new TableRow({ cantSplit: true, children: [makeCell(`Penutup\n(${p.penutup?.menit || 15} Menit)`, true, 22, true), makeCell(p.penutup?.guru, false, 39), makeCell(p.penutup?.siswa, false, 39)] })
               ]
             })
           );
         });
+
+        const bagianAkhir = [
+          ["Q. DIFERENSIASI PEMBELAJARAN", `• Konten: ${m.diferensiasi?.konten || "-"}\n• Proses: ${m.diferensiasi?.proses || "-"}\n• Produk: ${m.diferensiasi?.produk || "-"}`],
+          ["R. PENGAYAAN", m.pengayaan],
+          ["S. REMEDIAL", m.remedial],
+          ["T. REFLEKSI PESERTA DIDIK DAN GURU", `• Refleksi Guru: ${m.refleksiGuru || "-"}\n• Refleksi Peserta Didik: ${m.refleksiSiswa || "-"}`],
+          ["U. GLOSARIUM", (m.glosarium || []).map(g => `• ${g.istilah}: ${g.definisi}`).join("\n")],
+          ["V. DAFTAR PUSTAKA", (m.daftarPustaka || []).join("\n")]
+        ];
+        bagianAkhir.forEach(([judulBagian, isi]) => {
+          children.push(pText(judulBagian, { bold: true, size: 22, before: 100, after: 30 }));
+          String(isi || "-").split("\n").forEach(line => children.push(pText(line, { size: 21, before: 10, after: 30 })));
+        });
       } else if (type === "lkpd") {
-        children.push(new Paragraph({ children: [new TextRun({ text: "5. LEMBAR KERJA PESERTA DIDIK (LKPD)", bold: true, size: 24 })] }));
-        (currentData.lkpd || []).forEach(l => {
+        addDocTitleAndMeta("LEMBAR KERJA PESERTA DIDIK (LKPD)");
+        (currentData.lkpd || []).forEach((l, idx) => {
           children.push(
-            new Paragraph({ text: "" }),
-            new Paragraph({ children: [new TextRun({ text: `PERTEMUAN KE-${l.pertemuanKe}: ${l.judul.toUpperCase()}`, bold: true, size: 22 })] }),
-            new Paragraph({ children: [new TextRun({ text: `Tujuan: ${l.tujuan}`, bold: true, size: 20 })] }),
-            new Paragraph({ children: [new TextRun({ text: `Ringkasan Materi: ${l.materiRingkas}`, size: 20 })] }),
-            new Paragraph({ children: [new TextRun({ text: `Panduan Visual: ${l.keteranganVisual}`, italics: true, size: 20 })] }),
-            ...(l.tugas || []).map(t => new Paragraph({ children: [new TextRun({ text: `${t.no}. ${t.soal}\nJawaban: ........................................................................................................`, size: 20 })] }))
+            pText(`PERTEMUAN KE-${l.pertemuanKe}: ${l.judul.toUpperCase()}`, { bold: true, size: 23, pageBreak: idx > 0, before: 60, after: 60 }),
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: tableBorders,
+              rows: [
+                new TableRow({ cantSplit: true, children: [
+                  makeCell("Nama Siswa: ........................................", false, 45),
+                  makeCell("Kelas: ......................", false, 27),
+                  makeCell("Kelompok: .................", false, 28)
+                ]}),
+                new TableRow({ cantSplit: true, children: [
+                  new TableCell({
+                    columnSpan: 3, margins: cellMargin,
+                    shading: { type: ShadingType.CLEAR, fill: "EFF6FF" },
+                    children: [
+                      pText(`Tujuan Kegiatan: ${l.tujuan}`, { bold: true, size: 20, before: 10, after: 20 }),
+                      pText(`Petunjuk Pengerjaan: ${(l.petunjuk || []).join(" | ")}`, { size: 20, before: 10, after: 10 })
+                    ]
+                  })
+                ]})
+              ]
+            }),
+            pText("Ringkasan Materi:", { bold: true, size: 21, before: 80, after: 20 }),
+            pText(l.materiRingkas, { size: 21, after: 60 }),
+            pText("Panduan Pengamatan Visual / Diagram:", { bold: true, size: 21, after: 20 }),
+            pText(l.keteranganVisual, { italics: true, size: 20, after: 80 }),
+            pText("Aktivitas & Tugas Peserta Didik:", { bold: true, size: 21, after: 40 })
+          );
+          (l.tugas || []).forEach(t => {
+            children.push(
+              pText(`${t.no}. ${t.soal}`, { bold: true, size: 21, before: 40, after: 20 }),
+              pText("Jawaban: ................................................................................................................................................", { size: 20, after: 15 }),
+              pText("..................................................................................................................................................................", { size: 20, after: 15 }),
+              pText("..................................................................................................................................................................", { size: 20, after: 40 })
+            );
+          });
+          children.push(
+            pText(`Kesimpulan: ${l.kesimpulan}`, { bold: true, size: 21, before: 40, after: 20 }),
+            pText("..................................................................................................................................................................", { size: 20, after: 60 })
           );
         });
       } else if (type === "promes") {
+        addDocTitleAndMeta("PROGRAM SEMESTER (PROMES)");
         children.push(
-          new Paragraph({ children: [new TextRun({ text: "6. PROGRAM SEMESTER (PROMES)", bold: true, size: 24 })] }),
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: tableBorders,
             rows: [
-              new TableRow({ children: ["No", "Materi / TP", "Alokasi JP", "Bulan", "Minggu Ke-", "Keterangan"].map(h => cell(h, true)) }),
-              ...(currentData.promes || []).map(r => new TableRow({ children: [r.no, r.materiTp, `${r.jp} JP`, r.bulan, r.mingguKe, r.keterangan].map(v => cell(v)) }))
+              new TableRow({
+                tableHeader: true, cantSplit: true,
+                children: [makeCell("No", true, 6), makeCell("Tujuan Pembelajaran / Materi Pokok", true, 40), makeCell("Alokasi JP", true, 12), makeCell("Bulan", true, 14), makeCell("Minggu Ke-", true, 13), makeCell("Keterangan", true, 15)]
+              }),
+              ...(currentData.promes || []).map(r => new TableRow({
+                cantSplit: true,
+                children: [makeCell(r.no, false, 6, true), makeCell(r.materiTp, false, 40), makeCell(`${r.jp} JP`, false, 12, true), makeCell(r.bulan, false, 14, true), makeCell(r.mingguKe, false, 13, true), makeCell(r.keterangan, false, 15)]
+              }))
             ]
           })
         );
       }
 
-      const noB = { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE } };
+      // LEMBAR PENGESAHAN KEPALA SEKOLAH & GURU RAPI
       children.push(
         new Paragraph({ text: "" }),
         new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: noBorder,
           rows: [new TableRow({
+            cantSplit: true,
             children: [
-              new TableCell({ borders: noB, children: [new Paragraph(`Mengetahui,\nKepala Sekolah,\n\n\n${school.namaKepalaSekolah || "____________________"}\nNIP. ${school.nipKepalaSekolah || "-"}`)] }),
-              new TableCell({ borders: noB, children: [new Paragraph(`${school.kota || "Tempat"}, ............ 2026\nGuru Mata Pelajaran,\n\n\n${school.namaGuru || "____________________"}\nNIP. ${school.nipGuru || "-"}`)] })
+              new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                children: [
+                  pText("Mengetahui,", { size: 21, before: 10, after: 10 }),
+                  pText("Kepala Sekolah,", { size: 21, before: 0, after: 500 }),
+                  pText(school.namaKepalaSekolah || "_________________________", { bold: true, underline: true, size: 21, before: 10, after: 10 }),
+                  pText(`NIP. ${school.nipKepalaSekolah || "-"}`, { size: 21, before: 0, after: 10 })
+                ]
+              }),
+              new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                children: [
+                  pText(`${school.kota || "Tempat"}, .................... 2026`, { size: 21, before: 10, after: 10 }),
+                  pText("Guru Mata Pelajaran,", { size: 21, before: 0, after: 500 }),
+                  pText(school.namaGuru || "_________________________", { bold: true, underline: true, size: 21, before: 10, after: 10 }),
+                  pText(`NIP. ${school.nipGuru || "-"}`, { size: 21, before: 0, after: 10 })
+                ]
+              })
             ]
           })]
         })
       );
 
-      const doc = new Document({ sections: [{ properties: { page: { margin: { top: 1000, right: 1000, bottom: 1000, left: 1000 } } }, children }] });
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: {
+              size: { width: 12240, height: 18720 }, // Ukuran Kertas F4 (21.59 cm x 33.02 cm) standar sekolah Indonesia
+              margin: { top: 1134, right: 1134, bottom: 1134, left: 1134 } // Margin 2 cm semua sisi
+            }
+          },
+          children
+        }]
+      });
       return await Packer.toBlob(doc);
     }
 
@@ -1080,7 +1399,7 @@ FORMAT JSON WAJIB:
         });
         div.querySelector(".btn-del").addEventListener("click", () => {
           historyDocs.splice(idx, 1);
-          localStorage.setItem("mp_history_v2", JSON.stringify(historyDocs));
+          localStorage.setItem("mp_history_v3", JSON.stringify(historyDocs));
           renderHistory();
         });
         grid.appendChild(div);
