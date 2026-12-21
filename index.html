@@ -3,1030 +3,346 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MODULPINTAR AI — Perangkat Pembelajaran Terintegrasi Standar Dinas</title>
+  <title>MODULPINTAR AI — Masuk & Daftar Akun</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase Auth SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Library Ekspor DOCX, XLSX (Excel Asli), FileSaver, dan JSZip -->
-  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; color: #0f172a; }
-
-    /* Kertas Dokumen Standar Dinas F4 */
-    .doc-paper {
-      background: #ffffff;
-      max-width: 215mm;
-      margin: 0 auto;
-      padding: 15mm 15mm;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      color: #000000;
-      font-family: 'Times New Roman', Times, serif;
-      font-size: 11pt;
-      line-height: 1.4;
-    }
-    .doc-paper.landscape-preview { max-width: 310mm; }
-    .doc-paper table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; }
-    .doc-paper th, .doc-paper td { border: 1px solid #000000; padding: 4px 6px; vertical-align: top; }
-    .doc-paper th { background-color: #d9e1f2; font-weight: bold; text-align: center; }
-    .doc-paper .no-border td { border: none !important; padding: 2px 4px; }
-    .jp-block { background-color: #2563eb !important; color: #ffffff !important; font-weight: bold; text-align: center; }
-
-    /* Kop Surat Resmi */
-    .kop-table { width: 100%; border-bottom: 3px double #000000; margin-bottom: 10px; }
-    .kop-table td { border: none !important; vertical-align: middle; padding-bottom: 5px; }
-
-    /* LKPD Buku Aktivitas Siswa */
-    .lkpd-card {
-      font-family: 'Plus Jakarta Sans', sans-serif !important;
-      border: 2px solid #1e40af;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #ffffff;
-      margin-bottom: 24px;
-    }
-    .lkpd-banner {
-      background: linear-gradient(135deg, #1e3a8a 0%, #0369a1 100%);
-      color: #ffffff;
-      padding: 16px 20px;
-    }
-    .lkpd-lines {
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      min-height: 78px;
-      padding: 10px;
-      margin-top: 6px;
-      background: repeating-linear-gradient(#ffffff, #ffffff 25px, #e2e8f0 26px);
-    }
-    .lkpd-svg svg { max-width: 100%; height: auto; max-height: 220px; margin: 0 auto; display: block; }
-
-    [contenteditable="true"] { outline: 2px dashed #2563eb; background: #eff6ff; border-radius: 4px; padding: 2px; }
-
-    @media print {
-      body * { visibility: hidden; }
-      #printable-area, #printable-area * { visibility: visible; }
-      #printable-area {
-        position: absolute; left: 0; top: 0; width: 100%; max-width: 100% !important;
-        box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important;
-      }
-      .no-print { display: none !important; }
-      .page-break { page-break-before: always; }
-      tr, td, th, .lkpd-card { page-break-inside: avoid; }
-    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen bg-gradient-to-br from-blue-950 via-blue-900 to-sky-800 flex items-center justify-center p-4">
 
-  <!-- LAYAR LOGIN / DAFTAR SUPABASE -->
-  <div id="gate-screen" class="min-h-screen bg-gradient-to-br from-blue-950 via-blue-900 to-sky-800 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8">
-      <div class="text-center mb-6">
-        <div class="w-14 h-14 rounded-2xl bg-blue-700 text-white font-extrabold text-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">M</div>
-        <h1 class="text-2xl font-extrabold text-slate-900">MODULPINTAR AI</h1>
-        <p class="text-xs text-slate-500 mt-1">Login akun guru via Supabase Auth untuk mengakses 8 dokumen perangkat ajar</p>
+  <!-- KARTU AUTH -->
+  <div id="auth-card" class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-7 md:p-8">
+    <div class="text-center mb-6">
+      <div class="w-14 h-14 rounded-2xl bg-blue-700 text-white font-extrabold text-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+        M
+      </div>
+      <h1 class="text-2xl font-extrabold text-slate-900">MODULPINTAR AI</h1>
+      <p class="text-xs text-slate-500 mt-1">
+        Masuk atau daftar akun guru untuk mengakses perangkat ajar
+      </p>
+    </div>
+
+    <!-- TAB MASUK / DAFTAR -->
+    <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-5">
+      <button type="button" id="tab-login"
+        class="py-2.5 rounded-lg text-xs font-extrabold bg-white text-blue-800 shadow-sm transition">
+        Masuk
+      </button>
+      <button type="button" id="tab-register"
+        class="py-2.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+        Daftar Akun
+      </button>
+    </div>
+
+    <!-- FORM MASUK (HANYA EMAIL & PASSWORD) -->
+    <form id="form-login" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
+        <input type="email" id="login-email" required autocomplete="email"
+          placeholder="nama.guru@gmail.com"
+          class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
       </div>
 
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-5">
-        <button type="button" id="auth-tab-login" class="py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900">Masuk</button>
-        <button type="button" id="auth-tab-register" class="py-2 rounded-lg text-xs font-extrabold bg-white text-blue-800 shadow-sm">Daftar Akun</button>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+        <input type="password" id="login-password" required minlength="6" autocomplete="current-password"
+          placeholder="Masukkan password"
+          class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
       </div>
 
-      <form id="gate-form" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Email Akun</label>
-          <input type="email" id="gate-email" required placeholder="nama.guru@gmail.com" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-        </div>
+      <div id="login-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 p-3 rounded-xl font-medium"></div>
+
+      <button type="submit" id="btn-login"
+        class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow-md transition">
+        Masuk
+      </button>
+    </form>
+
+    <!-- FORM DAFTAR (INFORMASI YANG DIBUTUHKAN) -->
+    <form id="form-register" class="hidden space-y-3.5">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap & Gelar</label>
+        <input type="text" id="reg-name" required
+          placeholder="Contoh: M. Riadi, S.Pd., Gr"
+          class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah / Instansi</label>
+        <input type="text" id="reg-school" required
+          placeholder="Contoh: SMA Islam Plus Musthofa Kamal"
+          class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Email Aktif</label>
+        <input type="email" id="reg-email" required autocomplete="email"
+          placeholder="nama.guru@gmail.com"
+          class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-          <input type="password" id="gate-password" required minlength="6" placeholder="Minimal 6 karakter..." class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          <input type="password" id="reg-password" required minlength="6" autocomplete="new-password"
+            placeholder="Min. 6 karakter"
+            class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
         </div>
-        <div id="gate-err" class="hidden text-xs text-red-600 bg-red-50 p-2.5 rounded-lg font-medium"></div>
-        <div id="gate-info" class="hidden text-xs text-emerald-700 bg-emerald-50 p-2.5 rounded-lg font-medium"></div>
-        <button type="submit" id="gate-submit-btn" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow-md transition">
-          Daftar Akun Supabase
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Ulangi Password</label>
+          <input type="password" id="reg-password-confirm" required minlength="6" autocomplete="new-password"
+            placeholder="Samakan password"
+            class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+      </div>
+
+      <div id="reg-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 p-3 rounded-xl font-medium"></div>
+
+      <button type="submit" id="btn-register"
+        class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow-md transition">
+        Daftar Akun
+      </button>
+    </form>
+
+    <!-- PERINTAH KONFIRMASI EMAIL SETELAH DAFTAR -->
+    <div id="confirm-box" class="hidden mt-5 bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-3">
+      <div class="flex items-start gap-2.5">
+        <span class="text-lg leading-none">✉️</span>
+        <div>
+          <h2 class="text-sm font-extrabold text-amber-950">Konfirmasi Email Anda</h2>
+          <p class="text-xs text-amber-900 mt-1 leading-relaxed">
+            Kami telah mengirim tautan verifikasi ke <strong id="confirm-email-text">-</strong>.
+            Silakan buka <strong>Kotak Masuk</strong> (atau folder <strong>Spam/Promosi</strong>), lalu klik tautan konfirmasi sebelum masuk.
+          </p>
+        </div>
+      </div>
+
+      <div id="resend-status" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="btn-resend"
+          class="flex-1 bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs font-bold py-2.5 px-3 rounded-xl transition">
+          Kirim Ulang Email Konfirmasi
         </button>
-      </form>
+        <button type="button" id="btn-go-login"
+          class="flex-1 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition">
+          Sudah Konfirmasi? Masuk
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- APLIKASI UTAMA -->
-  <div id="main-app" class="hidden flex-1 flex flex-col md:flex-row">
-    <aside class="w-full md:w-64 bg-blue-950 text-white flex flex-col shrink-0">
-      <div class="p-5 border-b border-blue-900 flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-sky-500 flex items-center justify-center font-extrabold text-lg">M</div>
-        <div>
-          <div class="font-extrabold text-sm">MODULPINTAR AI</div>
-          <div class="text-[11px] text-emerald-400 font-semibold">● Supabase Auth Aktif</div>
-        </div>
-      </div>
-      <nav class="flex-1 p-3 space-y-1 flex md:block overflow-x-auto">
-        <button data-view="buat" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-800 text-white">✨ Buat Perangkat</button>
-        <button data-view="hasil" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-900">📄 Hasil & Unduh (8 File)</button>
-        <button data-view="sekolah" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-900">🏫 Kop & Logo Sekolah</button>
-        <button data-view="riwayat" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-900">📁 Riwayat Tersimpan</button>
-      </nav>
-      <div class="p-4 border-t border-blue-900 text-xs">
-        <div id="active-user-email" class="truncate text-blue-300 mb-2"></div>
-        <button id="btn-logout" class="w-full py-2 bg-red-600/80 hover:bg-red-600 rounded-lg font-bold">Keluar</button>
-      </div>
-    </aside>
-
-    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
-
-      <!-- VIEW 1: GENERATOR -->
-      <section id="view-buat" class="view-section max-w-4xl mx-auto space-y-6">
-        <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
-            <div>
-              <h2 class="text-xl md:text-2xl font-extrabold text-slate-900">Buat 8 Dokumen Perangkat Ajar Terintegrasi</h2>
-              <p class="text-xs md:text-sm text-slate-500 mt-0.5"><b>PROTA, Analisis Alokasi Waktu, CP-TP, ATP & IKTP</b> otomatis mencakup <b>1 Tahun Penuh (Semester 1 & 2)</b> dengan kode TP yang seragam. <b>Setiap materi pada Analisis Alokasi Waktu memiliki 1 Modul Ajar tersendiri</b>.</p>
-            </div>
-            <button type="button" onclick="switchMainView('sekolah')" class="text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-2 rounded-xl hover:bg-blue-100">
-              🏫 Atur Kop & Logo Sekolah
-            </button>
-          </div>
-
-          <form id="gen-form" class="space-y-5">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kurikulum</label>
-                <select id="f-kurikulum" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white font-medium">
-                  <option value="Kurikulum Merdeka">Kurikulum Merdeka (BSKAP Terbaru)</option>
-                  <option value="Kurikulum Merdeka (Pendekatan Deep Learning)" selected>Kurikulum Merdeka — Deep Learning</option>
-                  <option value="Kurikulum 2013 (K-13)">Kurikulum 2013 (K-13)</option>
-                  <option value="Kurikulum Berbasis Cinta (KBC / Kemenag)">Kurikulum Berbasis Cinta (KBC / Kemenag)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Jenjang Pendidikan</label>
-                <select id="f-jenjang" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white font-medium">
-                  <option value="PAUD / TK">PAUD / TK</option>
-                  <option value="SD / MI">SD / MI</option>
-                  <option value="SMP / MTs">SMP / MTs</option>
-                  <option value="SMA / MA" selected>SMA / MA</option>
-                  <option value="SMK / MAK">SMK / MAK</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Kelas & Fase</label>
-                <select id="f-kelas" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white font-medium"></select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Mata Pelajaran <span class="text-red-500">*</span></label>
-                <input type="text" id="f-mapel" list="all-mapel" required placeholder="Pilih atau ketik mata pelajaran..." class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium" />
-                <datalist id="all-mapel">
-                  <option value="Pendidikan Agama Islam dan Budi Pekerti">
-                  <option value="Pendidikan Pancasila">
-                  <option value="Bahasa Indonesia">
-                  <option value="Matematika">
-                  <option value="Ilmu Pengetahuan Alam (IPA)">
-                  <option value="Ilmu Pengetahuan Sosial (IPS)">
-                  <option value="IPAS (Ilmu Pengetahuan Alam dan Sosial)">
-                  <option value="Fisika">
-                  <option value="Kimia">
-                  <option value="Biologi">
-                  <option value="Ekonomi">
-                  <option value="Sosiologi">
-                  <option value="Geografi">
-                  <option value="Sejarah">
-                  <option value="Bahasa Inggris">
-                  <option value="Seni Budaya (Seni Rupa)">
-                  <option value="Seni Budaya (Seni Musik)">
-                  <option value="Seni Budaya (Seni Tari)">
-                  <option value="Seni Budaya (Seni Teater)">
-                  <option value="Pendidikan Jasmani, Olahraga, dan Kesehatan (PJOK)">
-                  <option value="Informatika">
-                  <option value="Koding dan Kecerdasan Artifisial (KKA)">
-                  <option value="Prakarya dan Kewirausahaan">
-                  <option value="Bahasa Arab">
-                  <option value="Akidah Akhlak">
-                  <option value="Fikih">
-                  <option value="Al-Qur'an Hadis">
-                  <option value="Sejarah Kebudayaan Islam (SKI)">
-                  <option value="Dasar-Dasar Program Keahlian (SMK)">
-                </datalist>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Fokus Semester Modul & PROMES</label>
-                <select id="f-semester" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white">
-                  <option value="Ganjil (1)" selected>Semester Ganjil (1) — PROTA tetap 1 Tahun</option>
-                  <option value="Genap (2)">Semester Genap (2) — PROTA tetap 1 Tahun</option>
-                  <option value="Ganjil (1) dan Genap (2)">Ganjil (1) dan Genap (2) — Penuh 1 Tahun</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Pelajaran</label>
-                <select id="f-tahun" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white font-semibold">
-                  <option value="2026/2027" selected>2026/2027</option>
-                  <option value="2027/2028">2027/2028</option>
-                  <option value="2028/2029">2028/2029</option>
-                  <option value="2029/2030">2029/2030</option>
-                  <option value="2030/2031">2030/2031</option>
-                  <option value="__custom__">Input Manual...</option>
-                </select>
-                <input type="text" id="f-tahun-custom" placeholder="Contoh: 2031/2032" class="hidden mt-1.5 w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-blue-50/80 p-4 rounded-xl border border-blue-100">
-              <div>
-                <label class="block text-xs font-bold text-blue-950 mb-1">Pertemuan Modul Ajar <span class="text-red-500">*</span></label>
-                <input type="number" id="f-pertemuan" value="3" min="1" max="16" required class="w-full border border-blue-200 rounded-xl px-3 py-2 text-sm bg-white font-bold" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-blue-950 mb-1">JP per Minggu / Pertemuan <span class="text-red-500">*</span></label>
-                <input type="number" id="f-jp" value="2" min="1" max="8" required class="w-full border border-blue-200 rounded-xl px-3 py-2 text-sm bg-white font-bold" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-blue-950 mb-1">Durasi 1 JP (Menit)</label>
-                <input type="number" id="f-durasi" value="45" min="25" max="60" required class="w-full border border-blue-200 rounded-xl px-3 py-2 text-sm bg-white" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-blue-950 mb-1">Model Pembelajaran</label>
-                <select id="f-model" class="w-full border border-blue-200 rounded-xl px-3 py-2 text-sm bg-white">
-                  <option value="Problem Based Learning (PBL)">Problem Based Learning (PBL)</option>
-                  <option value="Project Based Learning (PjBL)">Project Based Learning (PjBL)</option>
-                  <option value="Discovery Learning">Discovery Learning</option>
-                  <option value="Inquiry Learning">Inquiry Learning</option>
-                  <option value="Kombinasi PBL, PjBL, Inquiry & Discovery">Kombinasi PBL, PjBL & Inquiry</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- UPLOAD KALENDER PENDIDIKAN & ANALISIS MINGGU EFEKTIF -->
-            <div class="bg-sky-50/80 p-4 rounded-xl border border-sky-200 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <label class="text-xs font-extrabold text-sky-950">📅 Upload Kalender Pendidikan Tahun Ajaran Baru & Analisis Minggu Efektif</label>
-                  <p class="text-[11px] text-sky-800 mt-0.5">Unggah kalender (<b>.xlsx, .xls, .csv, .docx</b>; atau lampirkan <b>.pdf/gambar</b> lalu sesuaikan jumlah minggu tidak efektif per bulan di bawah).</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <label class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer transition">
-                    📤 Upload Kalender
-                    <input type="file" id="f-kalender-file" accept=".xlsx,.xls,.csv,.tsv,.txt,.docx,.pdf,.png,.jpg,.jpeg,.webp" class="hidden" />
-                  </label>
-                  <button type="button" id="btn-reset-kalender" class="bg-white border border-sky-300 text-sky-900 text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-sky-100">Reset Default</button>
-                </div>
-              </div>
-
-              <div id="kalender-file-info" class="hidden text-xs bg-white border border-sky-200 rounded-xl px-3 py-2 text-sky-900 font-semibold"></div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                <div class="bg-white border border-sky-200 rounded-xl p-3">
-                  <div class="text-slate-500 font-semibold">Total Minggu (1 Tahun)</div>
-                  <div id="kal-total-minggu" class="text-lg font-extrabold text-slate-900 mt-0.5">53 Minggu</div>
-                </div>
-                <div class="bg-white border border-sky-200 rounded-xl p-3">
-                  <div class="text-slate-500 font-semibold">Minggu Tidak Efektif</div>
-                  <div id="kal-tidak-efektif" class="text-lg font-extrabold text-rose-600 mt-0.5">17 Minggu</div>
-                </div>
-                <div class="bg-white border border-sky-200 rounded-xl p-3">
-                  <div class="text-slate-500 font-semibold">Minggu Efektif (Estimasi JP)</div>
-                  <div id="kal-efektif" class="text-lg font-extrabold text-emerald-700 mt-0.5">36 Minggu (72 JP)</div>
-                </div>
-              </div>
-
-              <div class="overflow-x-auto bg-white border border-sky-200 rounded-xl">
-                <table class="w-full text-xs border-collapse">
-                  <thead>
-                    <tr class="bg-sky-100 text-sky-950">
-                      <th class="border border-sky-200 px-2 py-1.5 text-left">Bulan</th>
-                      <th class="border border-sky-200 px-2 py-1.5">Sem</th>
-                      <th class="border border-sky-200 px-2 py-1.5">Jml Mgg</th>
-                      <th class="border border-sky-200 px-2 py-1.5">Tdk Efektif</th>
-                      <th class="border border-sky-200 px-2 py-1.5">Efektif</th>
-                      <th class="border border-sky-200 px-2 py-1.5 text-left">Keterangan</th>
-                    </tr>
-                  </thead>
-                  <tbody id="kalender-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-extrabold text-emerald-950">Capaian Pembelajaran (CP) / Topik Modul (Opsional — Otomatis Dianalisis AI)</label>
-                <span class="text-[11px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full font-bold">PROTA 1 Tahun (Sem 1 & 2)</span>
-              </div>
-              <textarea id="f-cp" rows="2" placeholder="Biarkan KOSONG agar AI otomatis mengambil CP resmi pemerintah & memecahnya menjadi TP Semester 1 dan Semester 2 berurutan dari materi termudah, atau tempel teks CP Anda..." class="w-full border border-emerald-200 rounded-xl p-3 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
-            </div>
-
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-slate-700 uppercase">Mesin AI Pembuat Perangkat:</span>
-                <div class="flex gap-2">
-                  <label class="inline-flex items-center gap-1.5 text-xs font-bold bg-white px-3 py-1.5 rounded-lg border cursor-pointer">
-                    <input type="radio" name="mode-ai" value="api" checked /> ⚡ Otomatis 1-Klik (Gemini API Key)
-                  </label>
-                  <label class="inline-flex items-center gap-1.5 text-xs font-bold bg-white px-3 py-1.5 rounded-lg border cursor-pointer">
-                    <input type="radio" name="mode-ai" value="free" /> 🆓 Mode Gratis (Tanpa API Key)
-                  </label>
-                </div>
-              </div>
-
-              <div id="box-api">
-                <input type="password" id="f-apikey" placeholder="Tempel Google Gemini API Key Anda (Gratis dari aistudio.google.com)..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
-              </div>
-
-              <div id="box-free" class="hidden space-y-2">
-                <p class="text-xs text-slate-600">1. Klik <b>Salin Prompt Terintegrasi</b> → 2. Tempel ke Gemini/ChatGPT gratis → 3. Tempel jawaban JSON-nya di bawah:</p>
-                <div class="flex gap-2">
-                  <button type="button" id="btn-copy-prompt" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-slate-700">📋 Salin Prompt Terintegrasi</button>
-                  <button type="button" id="btn-clear-json" class="bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg hover:bg-slate-300">🗑️ Bersihkan Kotak</button>
-                </div>
-                <textarea id="f-manual-json" rows="4" placeholder="Tempel seluruh hasil JSON dari Gemini / ChatGPT di sini..." class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono bg-white"></textarea>
-              </div>
-            </div>
-
-            <div id="status-loading" class="hidden bg-blue-50 border border-blue-200 p-4 rounded-xl flex items-center gap-3">
-              <div class="w-6 h-6 border-4 border-blue-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
-              <div id="status-loading-text" class="text-sm font-bold text-blue-900">AI sedang menganalisis CP menjadi Kode TP Semester 1 & 2 & menyusun 8 dokumen...</div>
-            </div>
-            <div id="status-error" class="hidden bg-red-50 border border-red-200 text-red-700 p-3.5 rounded-xl text-xs font-semibold"></div>
-
-            <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-extrabold py-4 rounded-xl shadow-lg text-base transition">
-              🚀 ANALISIS CP → SUSUN ATP, IKTP, ALOKASI WAKTU, PROTA (1 TAHUN), PROMES, MODUL & LKPD
-            </button>
-          </form>
-        </div>
-      </section>
-
-      <!-- VIEW 2: HASIL PREVIEW, EDIT & UNDUH 8 DOKUMEN -->
-      <section id="view-hasil" class="view-section hidden max-w-6xl mx-auto space-y-4">
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5 sticky top-2 z-20">
-          <div class="flex flex-wrap gap-1.5">
-            <button data-tab="analisis" class="tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white">1. Analisis CP → TP</button>
-            <button data-tab="atp" class="tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">2. ATP</button>
-            <button data-tab="iktp" class="tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">3. IKTP</button>
-            <button data-tab="alokasi" class="tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">4. Alokasi Waktu (1 Thn)</button>
-            <button data-tab="prota" class="tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">5. PROTA (Sem 1 & 2)</button>
-            <button data-tab="promes" class="tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">6. PROMES</button>
-            <button data-tab="modul" class="tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">7. Modul Ajar</button>
-            <button data-tab="lkpd" class="tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">8. LKPD</button>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-            <span class="text-[11px] font-semibold text-slate-500">PROTA & Alokasi Waktu mencakup 1 Tahun (Semester 1 & 2); Kode TP seragam di semua dokumen.</span>
-            <div class="flex flex-wrap gap-2">
-              <button id="btn-edit" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200">✏️ Edit</button>
-              <button id="btn-word" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white hover:bg-blue-800">📘 Word (.docx)</button>
-              <button id="btn-pdf" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">📕 PDF / Cetak</button>
-              <button id="btn-excel" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white hover:bg-teal-700">📊 Excel (.xlsx)</button>
-              <button id="btn-zip" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">📦 Semua File (ZIP)</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="printable-area" class="doc-paper">
-          <div class="text-center text-slate-400 py-16">Belum ada dokumen. Silakan buka menu <b>Buat Perangkat</b> terlebih dahulu.</div>
-        </div>
-      </section>
-
-      <!-- VIEW 3: PROFIL & UPLOAD LOGO SEKOLAH -->
-      <section id="view-sekolah" class="view-section hidden max-w-3xl mx-auto">
-        <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
-          <h2 class="text-xl font-extrabold text-slate-900 mb-1">Identitas & Logo Sekolah / Madrasah</h2>
-          <p class="text-xs text-slate-500 mb-5">Logo dan identitas ini otomatis tercetak rapi di kop surat & pengesahan seluruh 8 file Word (.docx) dan PDF.</p>
-
-          <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row items-center gap-4">
-            <div class="w-24 h-24 rounded-xl bg-white border border-slate-300 flex items-center justify-center overflow-hidden shrink-0 p-1">
-              <img id="logo-preview" src="" alt="Logo" class="hidden max-w-full max-h-full object-contain" />
-              <span id="logo-placeholder" class="text-[11px] text-slate-400 text-center font-semibold">Belum ada logo</span>
-            </div>
-            <div class="flex-1 space-y-2 text-center sm:text-left">
-              <div class="text-sm font-bold text-slate-900">Logo Sekolah / Instansi (PNG / JPG)</div>
-              <p class="text-xs text-slate-600">Unggah logo sekolah Anda agar kop surat perangkat ajar langsung tampil resmi.</p>
-              <div class="flex flex-wrap justify-center sm:justify-start gap-2">
-                <label class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer transition">
-                  📤 Pilih File Logo
-                  <input type="file" id="s-logo-input" accept="image/png, image/jpeg, image/webp" class="hidden" />
-                </label>
-                <button type="button" id="btn-remove-logo" class="bg-red-50 text-red-600 text-xs font-bold px-3 py-2 rounded-lg hover:bg-red-100">Hapus Logo</button>
-              </div>
-            </div>
-          </div>
-
-          <form id="school-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div><label class="block text-xs font-bold mb-1">Nama Yayasan / Dinas (Baris 1 Kop)</label><input id="s-yayasan" placeholder="Contoh: YAYASAN PENDIDIKAN ISLAM MUSTHOFA KAMAL" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Nama Sekolah / Madrasah (Baris 2 Kop) <span class="text-red-500">*</span></label><input id="s-nama" required placeholder="Contoh: SMA ISLAM PLUS MUSTHOFA KAMAL" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">NPSN</label><input id="s-npsn" placeholder="70014086" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Akreditasi & SK</label><input id="s-akreditasi" placeholder="TERAKREDITASI A" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div class="md:col-span-2"><label class="block text-xs font-bold mb-1">Alamat Lengkap Sekolah</label><input id="s-alamat" placeholder="Jl. Montong Gading-Perian..." class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Tempat / Kota (Untuk Tanggal TTD)</label><input id="s-kota" placeholder="Montong Baik" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Tanggal Pengesahan</label><input id="s-tanggal" placeholder="13 Juli 2026" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Nama Guru Mata Pelajaran <span class="text-red-500">*</span></label><input id="s-guru" required placeholder="M. Riadi, S.Pd., Gr" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">NIP / NUPTK Guru</label><input id="s-nip-guru" placeholder="-" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Nama Kepala Sekolah <span class="text-red-500">*</span></label><input id="s-kepsek" required placeholder="M. Irwan, S.Pd., Gr" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">NIP Kepala Sekolah</label><input id="s-nip-kepsek" placeholder="-" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
-            <div class="md:col-span-2 pt-2">
-              <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 rounded-xl text-sm shadow">💾 Simpan Identitas & Logo Sekolah</button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- VIEW 4: RIWAYAT -->
-      <section id="view-riwayat" class="view-section hidden max-w-5xl mx-auto space-y-4">
-        <h2 class="text-xl font-extrabold text-slate-900">Riwayat Perangkat Tersimpan</h2>
-        <div id="history-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </section>
-
-    </main>
+  <!-- TAMPILAN SETELAH BERHASIL MASUK -->
+  <div id="dashboard-card" class="hidden bg-white rounded-2xl shadow-2xl max-w-md w-full p-7 md:p-8 text-center space-y-4">
+    <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xl flex items-center justify-center mx-auto">
+      ✓
+    </div>
+    <h2 class="text-xl font-extrabold text-slate-900">Berhasil Masuk</h2>
+    <p id="user-summary" class="text-xs text-slate-600 leading-relaxed"></p>
+    <button type="button" id="btn-logout"
+      class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
+      Keluar
+    </button>
   </div>
 
   <script>
-    // =========================================================================
-    // 0. KONFIGURASI SUPABASE AUTH (PROYEK MODULPINTAR)
-    // =========================================================================
+    // Ganti SUPABASE_ANON_KEY dengan anon/publishable key dari proyek Supabase modulpintar
     const SUPABASE_URL = "https://rqghggqpujwbmqcvuirz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_MDDjkj3iZ_ViT-yJl0ZLHA_JON5jPrt";
 
-    function createSupabaseClientSafe() {
-      const url = String(SUPABASE_URL || "").trim();
-      const key = String(SUPABASE_ANON_KEY || "").trim();
-      const isValidUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url);
-      const isPlaceholderKey = !key || /YOUR-|TEMPEL_|ISI_KEY|PASTE_/i.test(key) || key.length < 20;
-      if (!window.supabase || !isValidUrl || isPlaceholderKey) return null;
-      return window.supabase.createClient(url, key);
-    }
+    const supabaseClient = (
+      window.supabase &&
+      /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL.trim()) &&
+      SUPABASE_ANON_KEY.trim().length > 20 &&
+      !/TEMPEL_|YOUR_/i.test(SUPABASE_ANON_KEY)
+    )
+      ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
+      : null;
 
-    const supabaseClient = createSupabaseClientSafe();
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const formLogin = document.getElementById("form-login");
+    const formRegister = document.getElementById("form-register");
+    const confirmBox = document.getElementById("confirm-box");
+    const loginError = document.getElementById("login-error");
+    const regError = document.getElementById("reg-error");
+    const resendStatus = document.getElementById("resend-status");
 
-    // =========================================================================
-    // 1. AUTH SUPABASE & DATA JENJANG/KELAS
-    // =========================================================================
-    const JENJANG_MAP = {
-      "PAUD / TK": ["TK A / Fase Fondasi", "TK B / Fase Fondasi"],
-      "SD / MI": ["I / Fase A", "II / Fase A", "III / Fase B", "IV / Fase B", "V / Fase C", "VI / Fase C"],
-      "SMP / MTs": ["VII / Fase D", "VIII / Fase D", "IX / Fase D"],
-      "SMA / MA": ["X / Fase E", "XI / Fase F", "XII / Fase F"],
-      "SMK / MAK": ["X / Fase E", "XI / Fase F", "XII / Fase F"]
-    };
+    let pendingConfirmEmail = "";
 
-    const MONTHS_GANJIL = ["Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-    const MONTHS_GENAP = ["Januari", "Februari", "Maret", "April", "Mei", "Juni"];
-
-    const DEFAULT_KALENDER_BULAN = [
-      { bulan: "Juli", semester: "1", jumlahMinggu: 5, tidakEfektif: 3, efektif: 2, keterangan: "Libur Tahun Ajaran & MPLS" },
-      { bulan: "Agustus", semester: "1", jumlahMinggu: 4, tidakEfektif: 0, efektif: 4, keterangan: "-" },
-      { bulan: "September", semester: "1", jumlahMinggu: 5, tidakEfektif: 1, efektif: 4, keterangan: "STS/PTS Semester 1" },
-      { bulan: "Oktober", semester: "1", jumlahMinggu: 4, tidakEfektif: 0, efektif: 4, keterangan: "-" },
-      { bulan: "November", semester: "1", jumlahMinggu: 4, tidakEfektif: 0, efektif: 4, keterangan: "-" },
-      { bulan: "Desember", semester: "1", jumlahMinggu: 5, tidakEfektif: 5, efektif: 0, keterangan: "SAS/PAS Semester 1, Rapor & Libur" },
-      { bulan: "Januari", semester: "2", jumlahMinggu: 4, tidakEfektif: 0, efektif: 4, keterangan: "-" },
-      { bulan: "Februari", semester: "2", jumlahMinggu: 4, tidakEfektif: 1, efektif: 3, keterangan: "STS Semester 2" },
-      { bulan: "Maret", semester: "2", jumlahMinggu: 5, tidakEfektif: 1, efektif: 4, keterangan: "Libur Awal/Akhir Puasa" },
-      { bulan: "April", semester: "2", jumlahMinggu: 4, tidakEfektif: 1, efektif: 3, keterangan: "Ujian Sekolah Kelas Akhir" },
-      { bulan: "Mei", semester: "2", jumlahMinggu: 4, tidakEfektif: 0, efektif: 4, keterangan: "-" },
-      { bulan: "Juni", semester: "2", jumlahMinggu: 5, tidakEfektif: 5, efektif: 0, keterangan: "SAT/PAT Semester 2, Rapor & Libur" }
-    ];
-
-    let school = JSON.parse(localStorage.getItem("mp_school_v6") || "{}");
-    let historyDocs = JSON.parse(localStorage.getItem("mp_history_v6") || "[]");
-    let kalenderState = {
-      fileName: "",
-      uploadedAt: "",
-      rawTextExcerpt: "",
-      bulanEfektif: DEFAULT_KALENDER_BULAN.map(b => ({ ...b }))
-    };
-    let currentMeta = null;
-    let currentData = null;
-    let currentTab = "analisis";
-    let currentModulIndex = 0;
-    let editEnabled = false;
-    let authMode = "register";
-    let appInitialized = false;
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      const loginBtn = document.getElementById("auth-tab-login");
-      const regBtn = document.getElementById("auth-tab-register");
-      const submitBtn = document.getElementById("gate-submit-btn");
-      document.getElementById("gate-err").classList.add("hidden");
-      document.getElementById("gate-info").classList.add("hidden");
+    function switchTab(mode) {
+      loginError.classList.add("hidden");
+      regError.classList.add("hidden");
 
       if (mode === "login") {
-        loginBtn.className = "py-2 rounded-lg text-xs font-extrabold bg-white text-blue-800 shadow-sm";
-        regBtn.className = "py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900";
-        submitBtn.textContent = "Masuk dengan Supabase";
+        tabLogin.className = "py-2.5 rounded-lg text-xs font-extrabold bg-white text-blue-800 shadow-sm transition";
+        tabRegister.className = "py-2.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition";
+        formLogin.classList.remove("hidden");
+        formRegister.classList.add("hidden");
       } else {
-        regBtn.className = "py-2 rounded-lg text-xs font-extrabold bg-white text-blue-800 shadow-sm";
-        loginBtn.className = "py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900";
-        submitBtn.textContent = "Daftar Akun Supabase";
+        tabRegister.className = "py-2.5 rounded-lg text-xs font-extrabold bg-white text-blue-800 shadow-sm transition";
+        tabLogin.className = "py-2.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition";
+        formRegister.classList.remove("hidden");
+        formLogin.classList.add("hidden");
       }
     }
 
-    document.getElementById("auth-tab-login").addEventListener("click", () => setAuthMode("login"));
-    document.getElementById("auth-tab-register").addEventListener("click", () => setAuthMode("register"));
+    function showConfirmInstruction(email) {
+      pendingConfirmEmail = email;
+      document.getElementById("confirm-email-text").textContent = email;
+      resendStatus.classList.add("hidden");
+      confirmBox.classList.remove("hidden");
+    }
 
-    document.getElementById("gate-form").addEventListener("submit", async (e) => {
+    function showDashboard(user) {
+      document.getElementById("auth-card").classList.add("hidden");
+      document.getElementById("dashboard-card").classList.remove("hidden");
+      const nama = user.user_metadata?.full_name || "-";
+      const sekolah = user.user_metadata?.school_name || "-";
+      document.getElementById("user-summary").innerHTML =
+        `Email: <strong>${user.email}</strong><br>Nama: ${nama}<br>Sekolah: ${sekolah}`;
+    }
+
+    function showAuthCard() {
+      document.getElementById("dashboard-card").classList.add("hidden");
+      document.getElementById("auth-card").classList.remove("hidden");
+    }
+
+    tabLogin.addEventListener("click", () => switchTab("login"));
+    tabRegister.addEventListener("click", () => switchTab("register"));
+
+    document.getElementById("btn-go-login").addEventListener("click", () => {
+      switchTab("login");
+      if (pendingConfirmEmail) {
+        document.getElementById("login-email").value = pendingConfirmEmail;
+      }
+      document.getElementById("login-password").focus();
+    });
+
+    // DAFTAR AKUN
+    formRegister.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("gate-email").value.trim();
-      const password = document.getElementById("gate-password").value;
-      const errEl = document.getElementById("gate-err");
-      const infoEl = document.getElementById("gate-info");
-      errEl.classList.add("hidden");
-      infoEl.classList.add("hidden");
+      regError.classList.add("hidden");
 
       if (!supabaseClient) {
-        errEl.textContent = "SUPABASE_ANON_KEY belum diganti dengan key asli dari proyek Supabase modulpintar (cek baris SUPABASE_ANON_KEY di index.html).";
-        errEl.classList.remove("hidden");
+        regError.textContent = "Konfigurasi SUPABASE_ANON_KEY belum diisi dengan key asli proyek modulpintar.";
+        regError.classList.remove("hidden");
         return;
       }
 
-      const submitBtn = document.getElementById("gate-submit-btn");
-      submitBtn.disabled = true;
+      const fullName = document.getElementById("reg-name").value.trim();
+      const schoolName = document.getElementById("reg-school").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-password").value;
+      const passwordConfirm = document.getElementById("reg-password-confirm").value;
+
+      if (password !== passwordConfirm) {
+        regError.textContent = "Password dan ulangi password harus sama.";
+        regError.classList.remove("hidden");
+        return;
+      }
+
+      const btn = document.getElementById("btn-register");
+      btn.disabled = true;
+      btn.textContent = "Mendaftarkan...";
 
       try {
-        if (authMode === "login") {
-          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-          if (data?.user) showApp(data.user.email);
-        } else {
-          const { data, error } = await supabaseClient.auth.signUp({ email, password });
-          if (error) throw error;
-          if (data?.session?.user) {
-            showApp(data.session.user.email);
-          } else {
-            infoEl.textContent = "Pendaftaran berhasil. Cek email untuk verifikasi (jika aktif), lalu klik tab Masuk.";
-            infoEl.classList.remove("hidden");
-            setAuthMode("login");
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.href,
+            data: { full_name: fullName, school_name: schoolName }
           }
+        });
+        if (error) throw error;
+
+        if (data?.session?.user) {
+          showDashboard(data.session.user);
+        } else {
+          showConfirmInstruction(email);
+          document.getElementById("login-email").value = email;
         }
       } catch (err) {
-        errEl.textContent = err.message || "Gagal autentikasi Supabase.";
-        errEl.classList.remove("hidden");
+        regError.textContent = err.message || "Gagal mendaftar akun.";
+        regError.classList.remove("hidden");
       } finally {
-        submitBtn.disabled = false;
+        btn.disabled = false;
+        btn.textContent = "Daftar Akun";
       }
     });
 
-    function showApp(email) {
-      document.getElementById("gate-screen").classList.add("hidden");
-      document.getElementById("main-app").classList.remove("hidden");
-      document.getElementById("active-user-email").textContent = email;
-      const savedKey = localStorage.getItem("mp_gemini_key_v6");
-      if (savedKey) document.getElementById("f-apikey").value = savedKey;
-      if (!appInitialized) {
-        appInitialized = true;
-        populateSchoolForm();
-        renderKalenderEditor();
-        renderHistory();
+    // KIRIM ULANG EMAIL KONFIRMASI
+    document.getElementById("btn-resend").addEventListener("click", async () => {
+      if (!supabaseClient || !pendingConfirmEmail) return;
+      resendStatus.classList.add("hidden");
+
+      try {
+        const { error } = await supabaseClient.auth.resend({
+          type: "signup",
+          email: pendingConfirmEmail,
+          options: { emailRedirectTo: window.location.href }
+        });
+        if (error) throw error;
+        resendStatus.className = "text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2";
+        resendStatus.textContent = "Email konfirmasi baru telah dikirim. Silakan cek Inbox/Spam.";
+        resendStatus.classList.remove("hidden");
+      } catch (err) {
+        resendStatus.className = "text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2";
+        resendStatus.textContent = err.message || "Gagal mengirim ulang email.";
+        resendStatus.classList.remove("hidden");
       }
-    }
+    });
 
-    function showGate() {
-      document.getElementById("main-app").classList.add("hidden");
-      document.getElementById("gate-screen").classList.remove("hidden");
-    }
+    // MASUK (HANYA EMAIL & PASSWORD)
+    formLogin.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.classList.add("hidden");
 
+      if (!supabaseClient) {
+        loginError.textContent = "Konfigurasi SUPABASE_ANON_KEY belum diisi dengan key asli proyek modulpintar.";
+        loginError.classList.remove("hidden");
+        return;
+      }
+
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const btn = document.getElementById("btn-login");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          if (/email not confirmed/i.test(error.message)) {
+            showConfirmInstruction(email);
+          }
+          throw error;
+        }
+        if (data?.user) showDashboard(data.user);
+      } catch (err) {
+        loginError.textContent = err.message || "Email atau password salah.";
+        loginError.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk";
+      }
+    });
+
+    // KELUAR
     document.getElementById("btn-logout").addEventListener("click", async () => {
       if (supabaseClient) await supabaseClient.auth.signOut();
-      showGate();
+      showAuthCard();
+      switchTab("login");
     });
 
+    // CEK SESI AKTIF SAAT HALAMAN DIBUKA
     if (supabaseClient) {
       supabaseClient.auth.getSession().then(({ data }) => {
-        if (data?.session?.user) showApp(data.session.user.email);
-        else showGate();
-      });
-      supabaseClient.auth.onAuthStateChange((_event, session) => {
-        if (session?.user) showApp(session.user.email);
-        else showGate();
-      });
-    } else {
-      showGate();
-    }
-
-    window.switchMainView = function(viewName) {
-      document.querySelectorAll(".view-section").forEach(v => v.classList.add("hidden"));
-      document.getElementById(`view-${viewName}`).classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.remove("bg-blue-800", "text-white");
-        if (b.dataset.view === viewName) b.classList.add("bg-blue-800", "text-white");
-      });
-    };
-    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchMainView(b.dataset.view)));
-
-    const jenjangSelect = document.getElementById("f-jenjang");
-    const kelasSelect = document.getElementById("f-kelas");
-    function updateKelasOptions() {
-      const list = JENJANG_MAP[jenjangSelect.value] || [];
-      kelasSelect.innerHTML = list.map(k => `<option value="${k}">${k}</option>`).join("");
-    }
-    jenjangSelect.addEventListener("change", updateKelasOptions);
-    updateKelasOptions();
-
-    const tahunSelect = document.getElementById("f-tahun");
-    const tahunCustom = document.getElementById("f-tahun-custom");
-    tahunSelect.addEventListener("change", () => {
-      const isCustom = tahunSelect.value === "__custom__";
-      tahunCustom.classList.toggle("hidden", !isCustom);
-      if (isCustom) tahunCustom.focus();
-      renderKalenderEditor();
-    });
-    function getSelectedTahunPelajaran() {
-      if (tahunSelect.value === "__custom__") return tahunCustom.value.trim() || "2027/2028";
-      return tahunSelect.value;
-    }
-
-    document.querySelectorAll("input[name='mode-ai']").forEach(r => {
-      r.addEventListener("change", (e) => {
-        const isApi = e.target.value === "api";
-        document.getElementById("box-api").classList.toggle("hidden", !isApi);
-        document.getElementById("box-free").classList.toggle("hidden", isApi);
-      });
-    });
-
-    document.getElementById("btn-clear-json").addEventListener("click", () => {
-      document.getElementById("f-manual-json").value = "";
-      document.getElementById("status-error").classList.add("hidden");
-    });
-
-    // =========================================================================
-    // 1B. KALENDER PENDIDIKAN & ANALISIS MINGGU EFEKTIF
-    // =========================================================================
-    function computeKalenderSummary(list) {
-      let totalMinggu = 0, tidakEfektif = 0, efektif = 0;
-      list.forEach(b => {
-        const jm = Math.max(0, Number(b.jumlahMinggu || 0));
-        const te = Math.min(jm, Math.max(0, Number(b.tidakEfektif || 0)));
-        const ef = Math.max(0, jm - te);
-        b.efektif = ef;
-        totalMinggu += jm;
-        tidakEfektif += te;
-        efektif += ef;
-      });
-      return { totalMinggu, tidakEfektif, efektif };
-    }
-
-    function renderKalenderEditor() {
-      const tbody = document.getElementById("kalender-tbody");
-      if (!tbody) return;
-      const summary = computeKalenderSummary(kalenderState.bulanEfektif);
-      const jpMinggu = Math.max(1, Number(document.getElementById("f-jp").value || 2));
-
-      document.getElementById("kal-total-minggu").textContent = `${summary.totalMinggu} Minggu`;
-      document.getElementById("kal-tidak-efektif").textContent = `${summary.tidakEfektif} Minggu`;
-      document.getElementById("kal-efektif").textContent = `${summary.efektif} Minggu (${summary.efektif * jpMinggu} JP)`;
-
-      const infoEl = document.getElementById("kalender-file-info");
-      if (kalenderState.fileName) {
-        infoEl.classList.remove("hidden");
-        infoEl.textContent = `File kalender: ${kalenderState.fileName} (${getSelectedTahunPelajaran()}) — dianalisis ${kalenderState.uploadedAt}`;
-      } else {
-        infoEl.classList.add("hidden");
-      }
-
-      tbody.innerHTML = kalenderState.bulanEfektif.map((b, idx) => `
-        <tr>
-          <td class="border border-sky-200 px-2 py-1 font-bold">${b.bulan}</td>
-          <td class="border border-sky-200 px-2 py-1 text-center">${b.semester}</td>
-          <td class="border border-sky-200 px-2 py-1 text-center">
-            <input type="number" min="0" max="6" value="${b.jumlahMinggu}" data-kal-idx="${idx}" data-kal-field="jumlahMinggu" class="kal-inp w-14 border rounded px-1 py-0.5 text-center" />
-          </td>
-          <td class="border border-sky-200 px-2 py-1 text-center">
-            <input type="number" min="0" max="6" value="${b.tidakEfektif}" data-kal-idx="${idx}" data-kal-field="tidakEfektif" class="kal-inp w-14 border rounded px-1 py-0.5 text-center" />
-          </td>
-          <td class="border border-sky-200 px-2 py-1 text-center font-bold text-emerald-700">${b.efektif}</td>
-          <td class="border border-sky-200 px-2 py-1">
-            <input type="text" value="${(b.keterangan || "").replace(/"/g, "&quot;")}" data-kal-idx="${idx}" data-kal-field="keterangan" class="kal-inp w-full border rounded px-1.5 py-0.5" />
-          </td>
-        </tr>
-      `).join("");
-
-      tbody.querySelectorAll(".kal-inp").forEach(inp => {
-        inp.addEventListener("change", (e) => {
-          const i = Number(e.target.dataset.kalIdx);
-          const f = e.target.dataset.kalField;
-          kalenderState.bulanEfektif[i][f] = f === "keterangan" ? e.target.value : Number(e.target.value || 0);
-          renderKalenderEditor();
-        });
-      });
-    }
-
-    document.getElementById("f-jp").addEventListener("change", renderKalenderEditor);
-
-    function applyParsedCalendarRows(rows) {
-      const monthOrder = [...MONTHS_GANJIL, ...MONTHS_GENAP];
-      let matchedAny = false;
-      rows.forEach(cols => {
-        if (!Array.isArray(cols) || cols.length < 2) return;
-        const joined = cols.join(" ").toLowerCase();
-        const mIdx = monthOrder.findIndex(m => new RegExp(`\\b${m.toLowerCase()}\\b`).test(joined));
-        if (mIdx === -1) return;
-        matchedAny = true;
-
-        const nums = cols.map(c => parseInt(String(c ?? "").replace(/[^0-9-]/g, ""), 10)).filter(n => !Number.isNaN(n) && n >= 0 && n <= 6);
-        const jm = nums[0] ?? kalenderState.bulanEfektif[mIdx].jumlahMinggu;
-        const te = nums.length >= 2 ? Math.min(jm, nums[1]) : kalenderState.bulanEfektif[mIdx].tidakEfektif;
-        const ket = cols.filter(c => typeof c === "string" && /[a-zA-Z]{3,}/.test(c) && !monthOrder.some(m => c.toLowerCase().includes(m.toLowerCase()))).join(" ").trim();
-
-        kalenderState.bulanEfektif[mIdx].jumlahMinggu = jm;
-        kalenderState.bulanEfektif[mIdx].tidakEfektif = te;
-        kalenderState.bulanEfektif[mIdx].efektif = Math.max(0, jm - te);
-        if (ket) kalenderState.bulanEfektif[mIdx].keterangan = ket;
-      });
-      return matchedAny;
-    }
-
-    document.getElementById("f-kalender-file").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const lower = file.name.toLowerCase();
-      kalenderState.fileName = file.name;
-      kalenderState.uploadedAt = new Date().toLocaleString("id-ID");
-
-      try {
-        if (lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".csv") || lower.endsWith(".tsv") || lower.endsWith(".txt")) {
-          if (lower.endsWith(".txt")) {
-            const txt = await file.text();
-            kalenderState.rawTextExcerpt = txt.slice(0, 1500);
-            applyParsedCalendarRows(txt.split(/\r?\n/).map(l => l.split(/[,\t;|]/)));
-          } else if (window.XLSX) {
-            const buf = await file.arrayBuffer();
-            const wb = window.XLSX.read(new Uint8Array(buf), { type: "array" });
-            const ws = wb.Sheets[wb.SheetNames[0]];
-            const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-            kalenderState.rawTextExcerpt = rows.slice(0, 30).map(r => r.join(" | ")).join("\n").slice(0, 1500);
-            applyParsedCalendarRows(rows);
-          }
-        } else if (lower.endsWith(".docx") && window.JSZip) {
-          const buf = await file.arrayBuffer();
-          const zip = await window.JSZip.loadAsync(buf);
-          const xmlStr = await zip.file("word/document.xml").async("string");
-          const xmlDoc = new DOMParser().parseFromString(xmlStr, "application/xml");
-          const trList = xmlDoc.getElementsByTagName("w:tr");
-          const rows = [];
-          for (let i = 0; i < trList.length; i++) {
-            const tcList = trList[i].getElementsByTagName("w:tc");
-            const cols = [];
-            for (let j = 0; j < tcList.length; j++) cols.push((tcList[j].textContent || "").trim());
-            if (cols.some(Boolean)) rows.push(cols);
-          }
-          kalenderState.rawTextExcerpt = rows.slice(0, 30).map(r => r.join(" | ")).join("\n").slice(0, 1500);
-          applyParsedCalendarRows(rows);
-        } else {
-          kalenderState.rawTextExcerpt = `File lampiran ${file.name} (${Math.round(file.size / 1024)} KB) — sesuaikan minggu tidak efektif secara manual pada tabel.`;
-        }
-      } catch (err) {
-        kalenderState.rawTextExcerpt = `Catatan baca file: ${err.message}`;
-      }
-      renderKalenderEditor();
-    });
-
-    document.getElementById("btn-reset-kalender").addEventListener("click", () => {
-      kalenderState = { fileName: "", uploadedAt: "", rawTextExcerpt: "", bulanEfektif: DEFAULT_KALENDER_BULAN.map(b => ({ ...b })) };
-      document.getElementById("f-kalender-file").value = "";
-      renderKalenderEditor();
-    });
-
-    // =========================================================================
-    // 2. UPLOAD LOGO & PROFIL SEKOLAH
-    // =========================================================================
-    function updateLogoPreviewUI() {
-      const img = document.getElementById("logo-preview");
-      const ph = document.getElementById("logo-placeholder");
-      if (school.logoDataUrl) {
-        img.src = school.logoDataUrl;
-        img.classList.remove("hidden");
-        ph.classList.add("hidden");
-      } else {
-        img.src = "";
-        img.classList.add("hidden");
-        ph.classList.remove("hidden");
-      }
-    }
-
-    document.getElementById("s-logo-input").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxDim = 180;
-          let w = img.width, h = img.height;
-          if (w > h) { if (w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; } }
-          else { if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; } }
-          canvas.width = w; canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          school.logoDataUrl = canvas.toDataURL("image/png");
-          school.logoWidth = w; school.logoHeight = h;
-          localStorage.setItem("mp_school_v6", JSON.stringify(school));
-          updateLogoPreviewUI();
-          if (currentData) renderDocTab(currentTab);
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("btn-remove-logo").addEventListener("click", () => {
-      delete school.logoDataUrl; delete school.logoWidth; delete school.logoHeight;
-      localStorage.setItem("mp_school_v6", JSON.stringify(school));
-      updateLogoPreviewUI();
-      if (currentData) renderDocTab(currentTab);
-    });
-
-    function populateSchoolForm() {
-      updateLogoPreviewUI();
-      if (!school.namaSekolah) return;
-      document.getElementById("s-yayasan").value = school.namaYayasan || "";
-      document.getElementById("s-nama").value = school.namaSekolah || "";
-      document.getElementById("s-npsn").value = school.npsn || "";
-      document.getElementById("s-akreditasi").value = school.akreditasi || "";
-      document.getElementById("s-alamat").value = school.alamat || "";
-      document.getElementById("s-kota").value = school.kota || "";
-      document.getElementById("s-tanggal").value = school.tanggal || "";
-      document.getElementById("s-guru").value = school.namaGuru || "";
-      document.getElementById("s-nip-guru").value = school.nipGuru || "";
-      document.getElementById("s-kepsek").value = school.namaKepalaSekolah || "";
-      document.getElementById("s-nip-kepsek").value = school.nipKepalaSekolah || "";
-    }
-
-    document.getElementById("school-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      school = {
-        ...school,
-        namaYayasan: document.getElementById("s-yayasan").value,
-        namaSekolah: document.getElementById("s-nama").value,
-        npsn: document.getElementById("s-npsn").value,
-        akreditasi: document.getElementById("s-akreditasi").value,
-        alamat: document.getElementById("s-alamat").value,
-        kota: document.getElementById("s-kota").value,
-        tanggal: document.getElementById("s-tanggal").value,
-        namaGuru: document.getElementById("s-guru").value,
-        nipGuru: document.getElementById("s-nip-guru").value,
-        namaKepalaSekolah: document.getElementById("s-kepsek").value,
-        nipKepalaSekolah: document.getElementById("s-nip-kepsek").value
-      };
-      localStorage.setItem("mp_school_v6", JSON.stringify(school));
-      if (currentData) renderDocTab(currentTab);
-      alert("Identitas & Logo Sekolah berhasil disimpan!");
-    });
-
-    function getModulList() {
-      if (!currentData) return [];
-      if (Array.isArray(currentData.modulAjarList) && currentData.modulAjarList.length > 0) return currentData.modulAjarList;
-      if (Array.isArray(currentData.modulAjar) && currentData.modulAjar.length > 0) return currentData.modulAjar;
-      if (currentData.modulAjar) return [currentData.modulAjar];
-      return [];
-    }
-
-    // =========================================================================
-    // 3. PROMPT TERINTEGRASI & GENERATOR
-    // =========================================================================
-    function getFormMeta() {
-      const kalSummary = computeKalenderSummary(kalenderState.bulanEfektif);
-      return {
-        kurikulum: document.getElementById("f-kurikulum").value,
-        jenjang: document.getElementById("f-jenjang").value,
-        kelas: document.getElementById("f-kelas").value,
-        mapel: document.getElementById("f-mapel").value.trim(),
-        semester: document.getElementById("f-semester").value,
-        tahunPelajaran: getSelectedTahunPelajaran(),
-        jumlahPertemuan: Number(document.getElementById("f-pertemuan").value),
-        jpPerPertemuan: Number(document.getElementById("f-jp").value),
-        durasiJp: Number(document.getElementById("f-durasi").value),
-        model: document.getElementById("f-model").value,
-        cpInput: document.getElementById("f-cp").value.trim(),
-        kalender: { fileName: kalenderState.fileName || "Default", bulanEfektif: kalenderState.bulanEfektif.map(b => ({ ...b })), summary: kalSummary }
-      };
-    }
-
-    function buildPrompt(meta) {
-      const menitPerPertemuan = meta.jpPerPertemuan * meta.durasiJp;
-      const menitInti = Math.max(15, menitPerPertemuan - 30);
-      const instruksiCp = meta.cpInput ? `Gunakan CP/Topik: "${meta.cpInput}".` : `Ambil CP resmi terbaru untuk "${meta.mapel}" jenjang "${meta.jenjang}" kelas "${meta.kelas}" 1 tahun ajaran penuh.`;
-      const kalLines = (meta.kalender?.bulanEfektif || []).map(b => `${b.bulan} (Sem ${b.semester}): ${b.jumlahMinggu} mgg, tidak efektif ${b.tidakEfektif}, efektif ${b.efektif}`).join("; ");
-      return `Susun perangkat ajar lengkap JSON untuk ${meta.mapel} (${meta.jenjang} ${meta.kelas}, TP ${meta.tahunPelajaran}, fokus ${meta.semester}, model ${meta.model}, ${meta.jpPerPertemuan} JP x ${meta.durasiJp} menit = ${menitPerPertemuan} menit, inti ${menitInti} menit). Kalender: ${kalLines}. ${instruksiCp} Keluarkan HANYA JSON valid dengan kunci: cpUtama, analisisCpTp, atp, iktp, alokasiWaktu, prota, promes, modulAjarList, lkpd.`;
-    }
-
-    function parseJsonSafe(raw) {
-      let clean = String(raw || "").trim().replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
-      const first = clean.indexOf("{"), last = clean.lastIndexOf("}");
-      if (first === -1 || last === -1) throw new Error("JSON tidak valid.");
-      return JSON.parse(clean.slice(first, last + 1).replace(/,\s*([}\]])/g, "$1"));
-    }
-
-    document.getElementById("btn-copy-prompt").addEventListener("click", () => {
-      const meta = getFormMeta();
-      if (!meta.mapel) return alert("Isi Mata Pelajaran terlebih dahulu.");
-      navigator.clipboard.writeText(buildPrompt(meta));
-      alert("Prompt berhasil disalin!");
-    });
-
-    document.getElementById("gen-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const meta = getFormMeta();
-      const mode = document.querySelector("input[name='mode-ai']:checked").value;
-      const loadEl = document.getElementById("status-loading");
-      const errEl = document.getElementById("status-error");
-      errEl.classList.add("hidden"); loadEl.classList.remove("hidden");
-
-      try {
-        let parsed;
-        if (mode === "api") {
-          const apiKey = document.getElementById("f-apikey").value.trim();
-          if (!apiKey) throw new Error("Masukkan Gemini API Key Anda.");
-          localStorage.setItem("mp_gemini_key_v6", apiKey);
-          const res = await fetch(`[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$){encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: buildPrompt(meta) }] }], generationConfig: { temperature: 0.25, responseMimeType: "application/json" } })
-          });
-          if (!res.ok) throw new Error(`Gagal koneksi API (${res.status}).`);
-          const json = await res.json();
-          parsed = parseJsonSafe(json.candidates[0].content.parts[0].text);
-        } else {
-          parsed = parseJsonSafe(document.getElementById("f-manual-json").value);
-        }
-        parsed.alokasiWaktu = Object.assign({ jpPerMinggu: meta.jpPerPertemuan, bulanEfektif: meta.kalender.bulanEfektif, distribusiMateri: [] }, parsed.alokasiWaktu || {});
-        currentMeta = meta; currentData = parsed; currentModulIndex = 0;
-        historyDocs.unshift({ id: Date.now(), meta, data: parsed, createdAt: new Date().toLocaleDateString("id-ID") });
-        localStorage.setItem("mp_history_v6", JSON.stringify(historyDocs.slice(0, 20)));
-        renderHistory(); renderDocTab("analisis"); switchMainView("hasil");
-      } catch (err) {
-        errEl.textContent = "Gagal: " + err.message; errEl.classList.remove("hidden");
-      } finally {
-        loadEl.classList.add("hidden");
-      }
-    });
-
-    // =========================================================================
-    // 4. RENDER PREVIEW & EKSPOR RINGKAS
-    // =========================================================================
-    function getPromesMonths() {
-      if (currentMeta.semester.includes("Genap (2)") && !currentMeta.semester.includes("Ganjil")) return MONTHS_GENAP;
-      if (currentMeta.semester.includes("Ganjil (1)") && !currentMeta.semester.includes("Genap")) return MONTHS_GANJIL;
-      return [...MONTHS_GANJIL, ...MONTHS_GENAP];
-    }
-
-    function headerHtml(judulDok) {
-      const logoCell = school.logoDataUrl ? `<td width="13%" style="text-align:center;"><img src="${school.logoDataUrl}" style="max-height:66px; max-width:66px; margin:0 auto;" /></td>` : "";
-      return `<table class="kop-table"><tr>${logoCell}<td style="text-align:center;"><div style="font-weight:bold; font-size:14pt; text-transform:uppercase;">${school.namaSekolah || "NAMA SEKOLAH"}</div><div style="font-size:9pt;">${school.alamat || ""}</div></td></tr></table><div class="text-center font-bold text-base uppercase mb-3">${judulDok}</div>`;
-    }
-
-    window.selectModul = function(idx) { currentModulIndex = idx; renderDocTab("modul"); };
-
-    function renderDocTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll(".tab-doc").forEach(b => {
-        b.className = b.dataset.tab === tab ? "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white" : "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700";
-      });
-      const box = document.getElementById("printable-area");
-      const d = currentData || {};
-      let html = headerHtml(`${tab.toUpperCase()} — ${currentMeta?.mapel || ""}`);
-      if (tab === "modul") {
-        const list = getModulList();
-        const m = list[currentModulIndex] || {};
-        html += `<div class="text-sm space-y-2"><div><b>Materi Pokok:</b> ${m.materiPokok || "-"}</div><div><b>Profil Lulusan:</b> ${m.profilLulusan || "-"}</div><div><b>Pemahaman Bermakna:</b> ${m.pemahamanBermakna || "-"}</div></div>`;
-      } else {
-        html += `<pre class="text-xs whitespace-pre-wrap">${JSON.stringify(d[tab] || d, null, 2)}</pre>`;
-      }
-      box.innerHTML = html;
-    }
-
-    document.querySelectorAll(".tab-doc").forEach(b => b.addEventListener("click", () => renderDocTab(b.dataset.tab)));
-    document.getElementById("btn-edit").addEventListener("click", (e) => {
-      editEnabled = !editEnabled;
-      document.getElementById("printable-area").contentEditable = editEnabled ? "true" : "false";
-      e.target.textContent = editEnabled ? "✅ Selesai Edit" : "✏️ Edit";
-    });
-    document.getElementById("btn-pdf").addEventListener("click", () => window.print());
-    document.getElementById("btn-word").addEventListener("click", () => alert("Gunakan Cetak/PDF atau lengkapi modul DOCX sesuai kebutuhan."));
-    document.getElementById("btn-excel").addEventListener("click", () => {
-      if (!currentData || !window.XLSX) return;
-      const wb = window.XLSX.utils.book_new();
-      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet([["Mapel", currentMeta.mapel], ["Kelas", currentMeta.kelas]]), "Ringkasan");
-      window.XLSX.writeFile(wb, `Perangkat_${currentMeta.mapel.replace(/\s+/g, "_")}.xlsx`);
-    });
-    document.getElementById("btn-zip").addEventListener("click", async () => {
-      if (!currentData || !window.JSZip) return;
-      const zip = new window.JSZip();
-      zip.file("perangkat.json", JSON.stringify({ meta: currentMeta, data: currentData }, null, 2));
-      window.saveAs(await zip.generateAsync({ type: "blob" }), `Perangkat_${currentMeta.mapel.replace(/\s+/g, "_")}.zip`);
-    });
-
-    function renderHistory() {
-      const grid = document.getElementById("history-grid");
-      if (!historyDocs.length) { grid.innerHTML = `<div class="text-xs text-slate-500">Belum ada perangkat tersimpan.</div>`; return; }
-      grid.innerHTML = "";
-      historyDocs.forEach((item) => {
-        const div = document.createElement("div");
-        div.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2";
-        div.innerHTML = `<div class="font-extrabold text-sm">${item.meta.mapel} — ${item.meta.kelas}</div><div class="text-xs text-slate-500">${item.createdAt}</div><button class="btn-open bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Buka</button>`;
-        div.querySelector(".btn-open").addEventListener("click", () => { currentMeta = item.meta; currentData = item.data; renderDocTab("analisis"); switchMainView("hasil"); });
-        grid.appendChild(div);
+        if (data?.session?.user) showDashboard(data.session.user);
       });
     }
   </script>
