@@ -77,7 +77,7 @@
         </button>
       </div>
 
-      <!-- FORM MASUK -->
+      <!-- FORM MASUK (HANYA EMAIL & PASSWORD) -->
       <form id="form-login" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
@@ -107,7 +107,7 @@
         </button>
       </form>
 
-      <!-- FORM DAFTAR -->
+      <!-- FORM DAFTAR (INFORMASI YANG DIBUTUHKAN) -->
       <form id="form-register" class="hidden space-y-3.5">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap & Gelar</label>
@@ -318,48 +318,6 @@
                   <option value="Discovery Learning">Discovery Learning</option>
                   <option value="Inquiry Learning">Inquiry Learning</option>
                 </select>
-              </div>
-            </div>
-
-            <!-- INPUT PEMISAHAN MATERI PER KELAS DALAM FASE YANG SAMA -->
-            <div class="bg-indigo-50/80 p-4 rounded-xl border border-indigo-200 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <label class="text-xs font-extrabold text-indigo-950">📚 Pemisahan Materi per Kelas dalam Fase yang Sama</label>
-                  <p id="fase-info-banner" class="text-[11px] text-indigo-800 mt-0.5">
-                    Fase F mencakup Kelas XI dan XII dengan CP yang sama. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih.
-                  </p>
-                </div>
-                <span id="fase-badge" class="text-[11px] bg-indigo-700 text-white px-2.5 py-0.5 rounded-full font-bold">Fase F</span>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label id="lbl-materi-kelas-aktif" class="block text-xs font-bold text-indigo-950 mb-1">
-                    Materi Khusus Kelas Aktif (Wajib Dibahas)
-                  </label>
-                  <textarea id="f-materi-kelas" rows="3"
-                    placeholder="Contoh (per baris atau koma):&#10;1. Seni Rupa Terapan & Desain Kemasan&#10;2. Pameran Karya Seni Rupa Nusantara&#10;3. Kurasi & Apresiasi Karya Kontemporer"
-                    class="w-full border border-indigo-200 rounded-xl p-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
-                </div>
-                <div>
-                  <label id="lbl-materi-kelas-lain" class="block text-xs font-bold text-slate-700 mb-1">
-                    Materi Kelas Lain di Fase Sama (Dipisahkan / Jangan Dicampur)
-                  </label>
-                  <textarea id="f-materi-fase-lain" rows="3"
-                    placeholder="Contoh: Materi milik kelas pasangan pada fase yang sama agar AI tidak memasukkannya ke kelas ini..."
-                    class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-indigo-900 bg-white/80 border border-indigo-100 rounded-xl px-3 py-2">
-                <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
-                  <input type="checkbox" id="f-strict-class-split" checked class="rounded border-indigo-300 text-indigo-700" />
-                  <span>Kunci pemisahan ketat: cegah materi kelas pasangan masuk ke PROTA, PROMES, dan Modul Ajar kelas ini.</span>
-                </label>
-                <button type="button" id="btn-swap-materi-fase" class="text-indigo-700 hover:underline font-bold">
-                  ⇄ Tukar Materi Kelas
-                </button>
               </div>
             </div>
 
@@ -751,25 +709,6 @@
       "SMA / MA": ["X / Fase E", "XI / Fase F", "XII / Fase F"],
       "SMK / MAK": ["X / Fase E", "XI / Fase F", "XII / Fase F"]
     };
-
-    const FASE_PEERS = {
-      "PAUD / TK|TK A / Fase Fondasi": { fase: "Fase Fondasi", peer: "TK B / Fase Fondasi", note: "TK A dan TK B berada pada Fase Fondasi dengan CP yang sama. Pisahkan fokus materi kelas aktif." },
-      "PAUD / TK|TK B / Fase Fondasi": { fase: "Fase Fondasi", peer: "TK A / Fase Fondasi", note: "TK A dan TK B berada pada Fase Fondasi dengan CP yang sama. Pisahkan fokus materi kelas aktif." },
-      "SD / MI|I / Fase A": { fase: "Fase A", peer: "Kelas II / Fase A", note: "Kelas I dan II berada pada Fase A. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
-      "SD / MI|II / Fase A": { fase: "Fase A", peer: "Kelas I / Fase A", note: "Kelas I dan II berada pada Fase A. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
-      "SD / MI|III / Fase B": { fase: "Fase B", peer: "Kelas IV / Fase B", note: "Kelas III dan IV berada pada Fase B. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
-      "SD / MI|IV / Fase B": { fase: "Fase B", peer: "Kelas III / Fase B", note: "Kelas III dan IV berada pada Fase B. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
-      "SD / MI|V / Fase C": { fase: "Fase C", peer: "Kelas VI / Fase C", note: "Kelas V dan VI berada pada Fase C. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
-      "SD / MI|VI / Fase C": { fase: "Fase C", peer: "Kelas V / Fase C", note: "Kelas V dan VI berada pada Fase C. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
-      "SMP / MTs|VII / Fase D": { fase: "Fase D", peer: "Kelas VIII & IX / Fase D", note: "Kelas VII, VIII, dan IX berada pada Fase D. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
-      "SMP / MTs|VIII / Fase D": { fase: "Fase D", peer: "Kelas VII & IX / Fase D", note: "Kelas VII, VIII, dan IX berada pada Fase D. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
-      "SMP / MTs|IX / Fase D": { fase: "Fase D", peer: "Kelas VII & VIII / Fase D", note: "Kelas VII, VIII, dan IX berada pada Fase D. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
-      "SMA / MA|XI / Fase F": { fase: "Fase F", peer: "Kelas XII / Fase F", note: "Kelas XI dan XII berada pada Fase F dengan CP yang sama. Pisahkan materi khusus kelas aktif." },
-      "SMA / MA|XII / Fase F": { fase: "Fase F", peer: "Kelas XI / Fase F", note: "Kelas XI dan XII berada pada Fase F dengan CP yang sama. Pisahkan materi khusus kelas aktif." },
-      "SMK / MAK|XI / Fase F": { fase: "Fase F", peer: "Kelas XII / Fase F", note: "Kelas XI dan XII berada pada Fase F dengan CP yang sama. Pisahkan materi khusus kelas aktif." },
-      "SMK / MAK|XII / Fase F": { fase: "Fase F", peer: "Kelas XI / Fase F", note: "Kelas XI dan XII berada pada Fase F dengan CP yang sama. Pisahkan materi khusus kelas aktif." }
-    };
-
     const MONTHS_GANJIL = ["Juli", "Agustus", "September", "Oktober", "November", "Desember"];
     const MONTHS_GENAP = ["Januari", "Februari", "Maret", "April", "Mei", "Juni"];
     const DEFAULT_KALENDER_BULAN = [
@@ -807,37 +746,12 @@
 
     const jenjangSelect = document.getElementById("f-jenjang");
     const kelasSelect = document.getElementById("f-kelas");
-
-    function updateFaseSplitUI() {
-      const jenjang = jenjangSelect.value;
-      const kelas = kelasSelect.value;
-      const info = FASE_PEERS[`${jenjang}|${kelas}`] || {
-        fase: kelas.split("/")[1]?.trim() || "Fase",
-        peer: "Kelas lain di fase yang sama",
-        note: "Gunakan kolom ini untuk memisahkan materi kelas aktif dari materi kelas lain yang berada dalam fase yang sama."
-      };
-      document.getElementById("fase-badge").textContent = info.fase;
-      document.getElementById("fase-info-banner").textContent = info.note;
-      document.getElementById("lbl-materi-kelas-aktif").textContent = `Materi Khusus Kelas ${kelas} (Wajib Dibahas)`;
-      document.getElementById("lbl-materi-kelas-lain").textContent = `Materi ${info.peer} (Dipisahkan / Jangan Dicampur)`;
-    }
-
     function updateKelasOptions() {
       const list = JENJANG_MAP[jenjangSelect.value] || [];
       kelasSelect.innerHTML = list.map(k => `<option value="${k}">${k}</option>`).join("");
-      updateFaseSplitUI();
     }
     jenjangSelect.addEventListener("change", updateKelasOptions);
-    kelasSelect.addEventListener("change", updateFaseSplitUI);
     updateKelasOptions();
-
-    document.getElementById("btn-swap-materi-fase").addEventListener("click", () => {
-      const a = document.getElementById("f-materi-kelas");
-      const b = document.getElementById("f-materi-fase-lain");
-      const tmp = a.value;
-      a.value = b.value;
-      b.value = tmp;
-    });
 
     const tahunSelect = document.getElementById("f-tahun");
     const tahunCustom = document.getElementById("f-tahun-custom");
@@ -981,32 +895,12 @@
       alert("Identitas & Logo Sekolah tersimpan!");
     });
 
-    function parseMateriLines(raw) {
-      return String(raw || "")
-        .split(/\r?\n|,|;/)
-        .map(s => s.replace(/^\s*\d+[\).\-\s]*/, "").trim())
-        .filter(Boolean);
-    }
-
     function getFormMeta() {
       const tahun = tahunSelect.value === "__custom__" ? (tahunCustom.value.trim() || "2029/2030") : tahunSelect.value;
-      const jenjang = document.getElementById("f-jenjang").value;
-      const kelas = document.getElementById("f-kelas").value;
-      const peerInfo = FASE_PEERS[`${jenjang}|${kelas}`] || { fase: kelas.split("/")[1]?.trim() || "Fase", peer: "Kelas lain di fase yang sama" };
-      const materiKelasRaw = document.getElementById("f-materi-kelas").value.trim();
-      const materiFaseLainRaw = document.getElementById("f-materi-fase-lain").value.trim();
-
       return {
         kurikulum: document.getElementById("f-kurikulum").value,
-        jenjang,
-        kelas,
-        fase: peerInfo.fase,
-        peerKelas: peerInfo.peer,
-        materiKelasRaw,
-        materiKelasList: parseMateriLines(materiKelasRaw),
-        materiFaseLainRaw,
-        materiFaseLainList: parseMateriLines(materiFaseLainRaw),
-        strictClassSplit: document.getElementById("f-strict-class-split").checked,
+        jenjang: document.getElementById("f-jenjang").value,
+        kelas: document.getElementById("f-kelas").value,
         mapel: document.getElementById("f-mapel").value.trim(),
         semester: document.getElementById("f-semester").value,
         tahunPelajaran: tahun,
@@ -1020,13 +914,7 @@
     }
 
     function buildPrompt(meta) {
-      const materiAktif = meta.materiKelasList.length ? meta.materiKelasList.join(" | ") : "otomatis sesuai kelas";
-      const materiLain = meta.materiFaseLainList.length ? meta.materiFaseLainList.join(" | ") : "-";
-      const aturanPemisahan = meta.strictClassSplit
-        ? `ATURAN KETAT PEMISAHAN FASE (${meta.fase}): Seluruh PROTA, PROMES, ATP, IKTP, dan Modul Ajar HANYA boleh membahas materi khusus Kelas ${meta.kelas} (${materiAktif}). DILARANG memasukkan materi milik ${meta.peerKelas} (${materiLain}) ke perangkat kelas ini.`
-        : `Fokuskan pada materi Kelas ${meta.kelas} (${materiAktif}), dan bedakan dari ${meta.peerKelas} (${materiLain}).`;
-
-      return `Susun perangkat ajar JSON valid untuk ${meta.mapel} (${meta.jenjang} ${meta.kelas}, ${meta.fase}, TP ${meta.tahunPelajaran}, fokus ${meta.semester}, model ${meta.model}, ${meta.jpPerPertemuan} JP x ${meta.durasiJp} menit). ${aturanPemisahan} CP/Topik: ${meta.cpInput || "otomatis"}. Gunakan kunci: cpUtama, analisisCpTp (array of objects), atp (array of objects), iktp (array of objects), alokasiWaktu (array of objects), prota (array of objects), promes (array of objects), modulAjarList (array of objects), lkpd (array of objects).`;
+      return `Susun perangkat ajar JSON valid untuk ${meta.mapel} (${meta.jenjang} ${meta.kelas}, TP ${meta.tahunPelajaran}, fokus ${meta.semester}, model ${meta.model}, ${meta.jpPerPertemuan} JP x ${meta.durasiJp} menit). CP/Topik: ${meta.cpInput || "otomatis"}. Kunci: cpUtama, analisisCpTp, atp, iktp, alokasiWaktu, prota, promes, modulAjarList, lkpd.`;
     }
 
     function parseJsonSafe(raw) {
@@ -1076,155 +964,15 @@
       }
     });
 
-    // =========================================================================
-    // 3. RENDER DOKUMEN TABEL RAPI (TIDAK MENAMPILKAN JSON MENTAH)
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function formatHeader(key) {
-      return String(key)
-        .replace(/([A-Z])/g, " $1")
-        .replace(/[_-]+/g, " ")
-        .trim()
-        .replace(/^./, (c) => c.toUpperCase());
-    }
-
-    function renderValue(val) {
-      if (val === null || val === undefined || val === "") return "-";
-      if (Array.isArray(val)) {
-        if (!val.length) return "-";
-        if (typeof val[0] === "object" && val[0] !== null) {
-          return renderDynamicTable(val);
-        }
-        return `<ul style="margin:2px 0 2px 16px; padding:0;">${val.map(v => `<li>${escapeHtml(v)}</li>`).join("")}</ul>`;
-      }
-      if (typeof val === "object") {
-        return `<div style="font-size:9pt;">${Object.entries(val).map(([k, v]) => `<div><b>${escapeHtml(formatHeader(k))}:</b> ${renderValue(v)}</div>`).join("")}</div>`;
-      }
-      return escapeHtml(val).replace(/\n/g, "<br/>");
-    }
-
-    function renderDynamicTable(rows) {
-      if (!Array.isArray(rows) || !rows.length) return `<p style="font-style:italic; color:#64748b;">Tidak ada data tabel.</p>`;
-      if (typeof rows[0] !== "object" || rows[0] === null) {
-        return `<ol style="margin:4px 0 4px 18px;">${rows.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ol>`;
-      }
-      const cols = Array.from(new Set(rows.flatMap(r => Object.keys(r || {}))));
-      const thead = cols.map(c => `<th>${escapeHtml(formatHeader(c))}</th>`).join("");
-      const tbody = rows.map((row) => `
-        <tr>
-          ${cols.map(c => `<td>${renderValue(row?.[c])}</td>`).join("")}
-        </tr>
-      `).join("");
-      return `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
-    }
-
-    function renderSectionContent(data) {
-      if (data === null || data === undefined) return `<p>Data belum tersedia.</p>`;
-      if (Array.isArray(data)) return renderDynamicTable(data);
-      if (typeof data !== "object") return `<p style="text-align:justify;">${renderValue(data)}</p>`;
-
-      return Object.entries(data).map(([k, v]) => `
-        <div style="margin-top:10px;">
-          <div style="font-weight:bold; font-size:10.5pt; background:#eef2ff; padding:4px 8px; border-left:4px solid #1e3a8a; margin-bottom:4px;">
-            ${escapeHtml(formatHeader(k))}
-          </div>
-          ${renderValue(v)}
-        </div>
-      `).join("");
-    }
-
     function renderDocTab(tab) {
       currentTab = tab;
       document.querySelectorAll(".tab-doc").forEach(b => {
-        b.className = b.dataset.tab === tab
-          ? "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white"
-          : "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700";
+        b.className = b.dataset.tab === tab ? "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white" : "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700";
       });
-
+      const logoCell = school.logoDataUrl ? `<td width="13%" style="text-align:center;"><img src="${school.logoDataUrl}" style="max-height:66px; max-width:66px; margin:0 auto;" /></td>` : "";
+      const kop = `<table class="kop-table"><tr>${logoCell}<td style="text-align:center;"><div style="font-weight:bold; font-size:14pt; text-transform:uppercase;">${school.namaSekolah || "NAMA SEKOLAH"}</div><div style="font-size:9pt;">${school.alamat || ""}</div></td></tr></table>`;
       const d = currentData || {};
-      const TAB_MAP = {
-        analisis: { title: "ANALISIS CAPAIAN PEMBELAJARAN (CP) → TUJUAN PEMBELAJARAN (TP)", data: d.analisisCpTp || d.analisis },
-        atp: { title: "ALUR TUJUAN PEMBELAJARAN (ATP)", data: d.atp },
-        iktp: { title: "INDIKATOR KETERCAPAIAN TUJUAN PEMBELAJARAN (IKTP)", data: d.iktp },
-        alokasi: { title: "ANALISIS ALOKASI WAKTU & MINGGU EFEKTIF", data: d.alokasiWaktu || d.alokasi },
-        prota: { title: "PROGRAM TAHUNAN (PROTA)", data: d.prota },
-        promes: { title: "PROGRAM SEMESTER (PROMES)", data: d.promes },
-        modul: { title: "MODUL AJAR / RENCANA PEMBELAJARAN", data: d.modulAjarList || d.modul },
-        lkpd: { title: "LEMBAR KERJA PESERTA DIDIK (LKPD)", data: d.lkpd }
-      };
-
-      const info = TAB_MAP[tab] || { title: tab.toUpperCase(), data: d };
-      const logoCell = school.logoDataUrl
-        ? `<td width="14%" style="text-align:center;"><img src="${school.logoDataUrl}" style="max-height:68px; max-width:68px; margin:0 auto;" /></td>`
-        : "";
-      const kop = `
-        <table class="kop-table">
-          <tr>
-            ${logoCell}
-            <td style="text-align:center;">
-              ${school.namaYayasan ? `<div style="font-weight:bold; font-size:10.5pt; text-transform:uppercase;">${escapeHtml(school.namaYayasan)}</div>` : ""}
-              <div style="font-weight:bold; font-size:14pt; text-transform:uppercase;">${escapeHtml(school.namaSekolah || "NAMA SEKOLAH")}</div>
-              <div style="font-size:9pt;">${escapeHtml(school.alamat || "")}</div>
-            </td>
-          </tr>
-        </table>
-      `;
-
-      const identitas = currentMeta ? `
-        <table style="margin:6px 0 10px 0; font-size:9.5pt;">
-          <tr>
-            <td style="border:none; width:18%;"><b>Mata Pelajaran</b></td><td style="border:none; width:32%;">: ${escapeHtml(currentMeta.mapel)}</td>
-            <td style="border:none; width:18%;"><b>Kelas / Fase</b></td><td style="border:none; width:32%;">: ${escapeHtml(currentMeta.kelas)} (${escapeHtml(currentMeta.fase)})</td>
-          </tr>
-          <tr>
-            <td style="border:none;"><b>Semester</b></td><td style="border:none;">: ${escapeHtml(currentMeta.semester)}</td>
-            <td style="border:none;"><b>Tahun Pelajaran</b></td><td style="border:none;">: ${escapeHtml(currentMeta.tahunPelajaran)}</td>
-          </tr>
-        </table>
-      ` : "";
-
-      const cpBox = d.cpUtama && tab === "analisis" ? `
-        <div style="border:1px solid #000; padding:8px; margin-bottom:10px; background:#f8fafc; font-size:9.5pt; text-align:justify;">
-          <b>Capaian Pembelajaran (CP):</b><br/>${escapeHtml(d.cpUtama)}
-        </div>
-      ` : "";
-
-      const bodyHtml = info.data !== undefined
-        ? renderSectionContent(info.data)
-        : `<p style="font-style:italic; color:#64748b;">Bagian <b>${escapeHtml(tab)}</b> tidak ditemukan dalam JSON hasil AI. Pastikan kunci JSON sesuai (<code>analisisCpTp, atp, iktp, alokasiWaktu, prota, promes, modulAjarList, lkpd</code>).</p>`;
-
-      const ttd = `
-        <table style="margin-top:24px; border:none; font-size:10pt;">
-          <tr>
-            <td style="border:none; width:50%; text-align:center;">
-              Mengetahui,<br/>Kepala Sekolah<br/><br/><br/><br/>
-              <b><u>${escapeHtml(school.namaKepalaSekolah || "Nama Kepala Sekolah")}</u></b>
-            </td>
-            <td style="border:none; width:50%; text-align:center;">
-              Guru Mata Pelajaran<br/><br/><br/><br/><br/>
-              <b><u>${escapeHtml(school.namaGuru || "Nama Guru")}</u></b>
-            </td>
-          </tr>
-        </table>
-      `;
-
-      document.getElementById("printable-area").innerHTML = `
-        ${kop}
-        <div style="text-align:center; font-weight:bold; font-size:12pt; text-transform:uppercase; margin:8px 0 4px 0;">
-          ${escapeHtml(info.title)}
-        </div>
-        ${identitas}
-        ${cpBox}
-        ${bodyHtml}
-        ${ttd}
-      `;
+      document.getElementById("printable-area").innerHTML = `${kop}<div class="text-center font-bold text-base uppercase mb-3">${tab.toUpperCase()} — ${currentMeta?.mapel || ""}</div><pre class="text-xs whitespace-pre-wrap">${JSON.stringify(d[tab] || d, null, 2)}</pre>`;
     }
 
     document.querySelectorAll(".tab-doc").forEach(b => b.addEventListener("click", () => renderDocTab(b.dataset.tab)));
@@ -1237,13 +985,7 @@
     document.getElementById("btn-excel").addEventListener("click", () => {
       if (!currentData || !window.XLSX) return;
       const wb = window.XLSX.utils.book_new();
-      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet([
-        ["Mapel", currentMeta.mapel],
-        ["Kelas", currentMeta.kelas],
-        ["Fase", currentMeta.fase || ""],
-        ["Materi Kelas Aktif", (currentMeta.materiKelasList || []).join("; ")],
-        ["Materi Fase Lain", (currentMeta.materiFaseLainList || []).join("; ")]
-      ]), "Ringkasan");
+      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet([["Mapel", currentMeta.mapel], ["Kelas", currentMeta.kelas]]), "Ringkasan");
       window.XLSX.writeFile(wb, `Perangkat_${currentMeta.mapel.replace(/\s+/g, "_")}.xlsx`);
     });
     document.getElementById("btn-zip").addEventListener("click", async () => {
