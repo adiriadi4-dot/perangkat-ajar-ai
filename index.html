@@ -635,6 +635,68 @@
       return filtered.length ? filtered : list;
     }
 
+    // PENYELARAS JUMLAH MODUL AJAR & PERTEMUAN SESUAI ANALISIS ALOKASI WAKTU
+    function enforceModulFromAlokasi(parsed, meta) {
+      const jpPerPert = Number(meta.jpPerPertemuan) || 2;
+      const menitPerPert = jpPerPert * (Number(meta.durasiJp) || 45);
+      const menitInti = Math.max(15, menitPerPert - 30);
+
+      const rawList = Array.isArray(parsed.modulAjarList) && parsed.modulAjarList.length > 0
+        ? parsed.modulAjarList
+        : (Array.isArray(parsed.modulAjar) ? parsed.modulAjar : (parsed.modulAjar ? [parsed.modulAjar] : []));
+
+      const activeMateri = meta.alokasiManual && meta.alokasiManual.length > 0
+        ? filterBySemester(meta.alokasiManual, meta.semester)
+        : [];
+
+      const fitPertemuan = (baseMod, targetCount, materiTitle, semCode) => {
+        const existing = Array.isArray(baseMod?.pertemuan) ? [...baseMod.pertemuan] : [];
+        const fitted = [];
+        for (let i = 0; i < targetCount; i++) {
+          const src = existing[i] || existing[existing.length - 1] || {};
+          fitted.push({
+            pertemuanKe: i + 1,
+            judul: existing[i]?.judul || `${materiTitle} — Pertemuan ${i + 1}`,
+            kodeTp: src.kodeTp || "-",
+            tpPertemuan: src.tpPertemuan || `Peserta didik mampu memahami dan menerapkan konsep ${materiTitle} (Pertemuan ${i + 1}).`,
+            pendahuluan: src.pendahuluan || { menit: 15, pilar: "Mindful", langkah: ["Guru membuka kelas dengan salam dan doa", "Apersepsi dan penyampaian tujuan pembelajaran"] },
+            inti: src.inti || { menit: menitInti, pilar: "Meaningful & Joyful", langkah: ["Memahami konsep materi", "Mengaplikasi melalui diskusi/proyek", "Merefleksi hasil belajar"] },
+            penutup: src.penutup || { menit: 15, langkah: ["Menyimpulkan pembelajaran", "Doa dan salam penutup"] }
+          });
+        }
+        return fitted;
+      };
+
+      if (activeMateri.length > 0) {
+        parsed.modulAjarList = activeMateri.map((mat, idx) => {
+          const targetPert = Math.max(1, Math.ceil((Number(mat.jp) || jpPerPert) / jpPerPert));
+          const matched = rawList[idx] || rawList[0] || {};
+          return {
+            ...matched,
+            materiNo: mat.no || idx + 1,
+            semester: mat.semester || (meta.semester.includes("Genap") ? "2" : "1"),
+            alokasiJp: Number(mat.jp) || (targetPert * jpPerPert),
+            jumlahPertemuan: targetPert,
+            materiPokok: mat.materi,
+            pertemuan: fitPertemuan(matched, targetPert, mat.materi, mat.semester)
+          };
+        });
+      } else if (rawList.length > 0) {
+        const defaultPert = Math.max(1, Number(meta.jumlahPertemuan) || 3);
+        parsed.modulAjarList = rawList.map((mod, idx) => {
+          const targetPert = Number(mod.jumlahPertemuan) || defaultPert;
+          return {
+            ...mod,
+            materiNo: mod.materiNo || idx + 1,
+            jumlahPertemuan: targetPert,
+            alokasiJp: Number(mod.alokasiJp) || (targetPert * jpPerPert),
+            pertemuan: fitPertemuan(mod, targetPert, mod.materiPokok || `Materi ${idx + 1}`, mod.semester || "1")
+          };
+        });
+      }
+      return parsed;
+    }
+
     // =========================================================================
     // 2. UPLOAD LOGO & PROFIL SEKOLAH
     // =========================================================================
@@ -768,9 +830,14 @@
         ? `Gunakan teks Capaian Pembelajaran (CP) / Topik berikut sebagai acuan: "${meta.cpInput}".`
         : `Ambil rumusan Capaian Pembelajaran (CP) resmi terbaru pemerintah (BSKAP Kemendikdasmen / KMA Kemenag) untuk mata pelajaran "${meta.mapel}" jenjang "${meta.jenjang}" kelas "${meta.kelas}" selama 1 tahun ajaran penuh (Semester 1 dan Semester 2).`;
 
+      const activeMateriPrompt = meta.alokasiManual && meta.alokasiManual.length > 0
+        ? filterBySemester(meta.alokasiManual, meta.semester)
+        : [];
+
       const alokasiBlock = meta.alokasiManual && meta.alokasiManual.length > 0
         ? `DATA ANALISIS ALOKASI WAKTU MANUAL DARI PENGGUNA (WAJIB DIGUNAKAN 100% PERSIS):\n` +
-          meta.alokasiManual.map(m => `- No ${m.no}: "${m.materi}" | Semester "${m.semester}" | ${m.jp} JP (${Math.ceil(m.jp / meta.jpPerPertemuan)} pertemuan @ ${meta.jpPerPertemuan} JP)`).join("\n")
+          meta.alokasiManual.map(m => `- No ${m.no}: "${m.materi}" | Semester "${m.semester}" | ${m.jp} JP (${Math.ceil(m.jp / meta.jpPerPertemuan)} pertemuan @ ${meta.jpPerPertemuan} JP)`).join("\n") +
+          `\nRINGKASAN MODUL AJAR WAJIB UNTUK SEMESTER DIPILIH (${meta.semester}): tepat ${activeMateriPrompt.length} objek di "modulAjarList", masing-masing dengan jumlah elemen "pertemuan" sesuai estimasi pertemuan di atas.`
         : `(Pengguna tidak mengimport tabel manual. Buat pembagian materi yang proporsional untuk Semester 1 dan Semester 2.)`;
 
       return `Anda adalah Pakar Kurikulum Nasional Indonesia. Susun perangkat pembelajaran lengkap dan terintegrasi untuk:
@@ -980,6 +1047,8 @@ STRUKTUR JSON WAJIB:
         if (!parsed.analisisCpTp || !parsed.atp || (!parsed.modulAjar && !parsed.modulAjarList)) {
           throw new Error("Data perangkat belum lengkap. Pastikan seluruh jawaban JSON AI sudah tersalin.");
         }
+
+        parsed = enforceModulFromAlokasi(parsed, meta);
 
         currentMeta = meta;
         currentData = parsed;
