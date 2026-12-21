@@ -244,22 +244,22 @@
               </div>
             </div>
 
-            <!-- BARU: IMPORT ANALISIS ALOKASI WAKTU MANUAL -->
+            <!-- IMPORT ANALISIS ALOKASI WAKTU MANUAL (WORD .DOCX) -->
             <div class="bg-amber-50/80 p-4 rounded-xl border border-amber-200 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <label class="text-xs font-extrabold text-amber-950">📥 Import Analisis Alokasi Waktu Manual (Excel / CSV / Paste Tabel)</label>
+                  <label class="text-xs font-extrabold text-amber-950">📥 Import Analisis Alokasi Waktu Manual (Word .docx / Paste Tabel)</label>
                   <p class="text-[11px] text-amber-800 mt-0.5">Format kolom: <b>Materi | Semester (1/2) | Alokasi JP</b>. Setiap materi di tabel akan otomatis dibuatkan 1 Modul Ajar dengan jumlah pertemuan sesuai JP.</p>
                 </div>
                 <div class="flex gap-2">
                   <label class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer transition">
-                    📤 Upload .xlsx / .csv
-                    <input type="file" id="f-import-alokasi" accept=".xlsx,.xls,.csv,.tsv,.txt" class="hidden" />
+                    📤 Upload Word (.docx)
+                    <input type="file" id="f-import-alokasi" accept=".docx,.xlsx,.xls,.csv,.tsv,.txt" class="hidden" />
                   </label>
                   <button type="button" id="btn-clear-import" class="bg-white border border-amber-300 text-amber-800 text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-amber-100">Hapus</button>
                 </div>
               </div>
-              <textarea id="f-import-text" rows="4" placeholder="Atau copy-paste langsung baris dari Excel di sini, contoh:&#10;Besaran, Satuan, dan Pengukuran	1	12&#10;Vektor	1	10&#10;Gerak Lurus	1	14&#10;Gerak Dua Dimensi	2	12" class="w-full border border-amber-200 rounded-xl p-2.5 text-xs font-mono bg-white focus:ring-2 focus:ring-amber-400 focus:outline-none"></textarea>
+              <textarea id="f-import-text" rows="4" placeholder="Atau copy-paste langsung baris dari Word/Excel di sini, contoh:&#10;Besaran, Satuan, dan Pengukuran	1	12&#10;Vektor	1	10&#10;Gerak Lurus	1	14&#10;Gerak Dua Dimensi	2	12" class="w-full border border-amber-200 rounded-xl p-2.5 text-xs font-mono bg-white focus:ring-2 focus:ring-amber-400 focus:outline-none"></textarea>
               <div id="import-preview" class="hidden bg-white border border-amber-200 rounded-xl p-3 text-xs overflow-x-auto"></div>
             </div>
 
@@ -573,21 +573,38 @@
 
     document.getElementById("f-import-alokasi").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
-      if (!file || !window.XLSX) return;
+      if (!file) return;
+      const isDocx = file.name.toLowerCase().endsWith(".docx");
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         try {
-          const data = new Uint8Array(ev.target.result);
-          const wb = window.XLSX.read(data, { type: "array" });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+          let rows = [];
+          if (isDocx && window.JSZip) {
+            const zip = await window.JSZip.loadAsync(ev.target.result);
+            const docXml = await zip.file("word/document.xml").async("string");
+            const xmlDoc = new DOMParser().parseFromString(docXml, "application/xml");
+            const trList = xmlDoc.getElementsByTagName("w:tr");
+            for (let i = 0; i < trList.length; i++) {
+              const tcList = trList[i].getElementsByTagName("w:tc");
+              const rowCols = [];
+              for (let j = 0; j < tcList.length; j++) {
+                rowCols.push((tcList[j].textContent || "").trim());
+              }
+              if (rowCols.some(Boolean)) rows.push(rowCols);
+            }
+          } else if (window.XLSX) {
+            const data = new Uint8Array(ev.target.result);
+            const wb = window.XLSX.read(data, { type: "array" });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+          }
           importedAlokasi = parseAlokasiRows(rows);
           if (importedAlokasi.length) {
             document.getElementById("f-import-text").value = importedAlokasi.map(m => `${m.materi}\t${m.semester}\t${m.jp}`).join("\n");
           }
           renderImportPreview();
         } catch (err) {
-          alert("Gagal membaca file Excel/CSV: " + err.message);
+          alert("Gagal membaca file Word/Excel/CSV: " + err.message);
         }
       };
       reader.readAsArrayBuffer(file);
