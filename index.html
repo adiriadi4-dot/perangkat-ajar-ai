@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MODULPINTAR AI — Perangkat Pembelajaran Terintegrasi Standar Dinas</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
   <!-- Supabase Auth SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2)"></script>
   <!-- Library Ekspor XLSX (Excel Asli), FileSaver, dan JSZip -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="[https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js](https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js)"></script>
+  <script src="[https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js](https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js)"></script>
+  <script src="[https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js](https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js)"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    @import url('[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)');
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; color: #0f172a; }
 
     /* Kertas Dokumen Standar Dinas F4 */
@@ -77,7 +77,7 @@
         </button>
       </div>
 
-      <!-- FORM MASUK (HANYA EMAIL & PASSWORD) -->
+      <!-- FORM MASUK -->
       <form id="form-login" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
@@ -107,7 +107,7 @@
         </button>
       </form>
 
-      <!-- FORM DAFTAR (INFORMASI YANG DIBUTUHKAN) -->
+      <!-- FORM DAFTAR -->
       <form id="form-register" class="hidden space-y-3.5">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap & Gelar</label>
@@ -210,8 +210,11 @@
         <button data-view="sekolah" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-900">🏫 Kop & Logo Sekolah</button>
         <button data-view="riwayat" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-900">📁 Riwayat Tersimpan</button>
       </nav>
-      <div class="p-4 border-t border-blue-900 text-xs">
-        <div id="active-user-email" class="truncate text-blue-300 mb-2"></div>
+      <div class="p-4 border-t border-blue-900 text-xs space-y-2">
+        <div id="storage-sidebar-info" class="text-[11px] text-blue-200 bg-blue-900/70 rounded-lg px-2.5 py-1.5">
+          Penyimpanan: menghitung...
+        </div>
+        <div id="active-user-email" class="truncate text-blue-300"></div>
         <button id="btn-logout" class="w-full py-2 bg-red-600/80 hover:bg-red-600 rounded-lg font-bold">Keluar</button>
       </div>
     </aside>
@@ -321,6 +324,48 @@
               </div>
             </div>
 
+            <!-- INPUT PEMISAHAN MATERI PER KELAS DALAM FASE YANG SAMA -->
+            <div class="bg-indigo-50/80 p-4 rounded-xl border border-indigo-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label class="text-xs font-extrabold text-indigo-950">📚 Pemisahan Materi per Kelas dalam Fase yang Sama</label>
+                  <p id="fase-info-banner" class="text-[11px] text-indigo-800 mt-0.5">
+                    Fase F mencakup Kelas XI dan XII dengan CP yang sama. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih.
+                  </p>
+                </div>
+                <span id="fase-badge" class="text-[11px] bg-indigo-700 text-white px-2.5 py-0.5 rounded-full font-bold">Fase F</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label id="lbl-materi-kelas-aktif" class="block text-xs font-bold text-indigo-950 mb-1">
+                    Materi Khusus Kelas Aktif (Wajib Dibahas)
+                  </label>
+                  <textarea id="f-materi-kelas" rows="3"
+                    placeholder="Contoh (per baris atau koma):&#10;1. Seni Rupa Terapan & Desain Kemasan&#10;2. Pameran Karya Seni Rupa Nusantara&#10;3. Kurasi & Apresiasi Karya Kontemporer"
+                    class="w-full border border-indigo-200 rounded-xl p-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                </div>
+                <div>
+                  <label id="lbl-materi-kelas-lain" class="block text-xs font-bold text-slate-700 mb-1">
+                    Materi Kelas Lain di Fase Sama (Dipisahkan / Jangan Dicampur)
+                  </label>
+                  <textarea id="f-materi-fase-lain" rows="3"
+                    placeholder="Contoh: Materi milik kelas pasangan pada fase yang sama agar AI tidak memasukkannya ke kelas ini..."
+                    class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-indigo-900 bg-white/80 border border-indigo-100 rounded-xl px-3 py-2">
+                <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
+                  <input type="checkbox" id="f-strict-class-split" checked class="rounded border-indigo-300 text-indigo-700" />
+                  <span>Kunci pemisahan ketat: cegah materi kelas pasangan masuk ke PROTA, PROMES, dan Modul Ajar kelas ini.</span>
+                </label>
+                <button type="button" id="btn-swap-materi-fase" class="text-indigo-700 hover:underline font-bold">
+                  ⇄ Tukar Materi Kelas
+                </button>
+              </div>
+            </div>
+
             <!-- KALENDER PENDIDIKAN & ANALISIS MINGGU EFEKTIF -->
             <div class="bg-sky-50/80 p-4 rounded-xl border border-sky-200 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -410,7 +455,7 @@
               <div class="w-6 h-6 border-4 border-blue-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
               <div class="text-sm font-bold text-blue-900">AI sedang menyusun 8 dokumen perangkat ajar...</div>
             </div>
-            <div id="status-error" class="hidden bg-red-50 border border-red-200 text-red-700 p-3.5 rounded-xl text-xs font-semibold"></div>
+            <div id="status-error" class="hidden bg-red-50 border border-red-200 text-red-700 p-3.5 rounded-xl text-xs font-semibold space-y-2"></div>
 
             <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-extrabold py-4 rounded-xl shadow-lg text-base transition">
               🚀 BUAT 8 DOKUMEN PERANGKAT AJAR
@@ -437,6 +482,7 @@
             <div class="flex flex-wrap gap-2">
               <button id="btn-edit" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200">✏️ Edit</button>
               <button id="btn-pdf" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">📕 PDF / Cetak</button>
+              <button id="btn-word" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white hover:bg-blue-800">📘 Word (.doc)</button>
               <button id="btn-excel" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white hover:bg-teal-700">📊 Excel (.xlsx)</button>
               <button id="btn-zip" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">📦 Semua File (ZIP)</button>
             </div>
@@ -484,9 +530,22 @@
         </div>
       </section>
 
-      <!-- VIEW 4: RIWAYAT -->
+      <!-- VIEW 4: RIWAYAT & PENGELOLA RUANG PENYIMPANAN -->
       <section id="view-riwayat" class="view-section hidden max-w-5xl mx-auto space-y-4">
-        <h2 class="text-xl font-extrabold text-slate-900">Riwayat Perangkat Tersimpan</h2>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Riwayat Perangkat Tersimpan</h2>
+            <p id="storage-detail-text" class="text-xs text-slate-500 mt-0.5">Menggunakan IndexedDB (ruang besar) + sinkronisasi cadangan ringan di localStorage.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-purge-old" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-900 hover:bg-amber-200">
+              🧹 Sisakan 3 Terbaru
+            </button>
+            <button type="button" id="btn-clear-all-history" class="px-3 py-2 rounded-xl text-xs font-bold bg-red-600 text-white hover:bg-red-700">
+              🗑️ Hapus Semua Riwayat
+            </button>
+          </div>
+        </div>
         <div id="history-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
@@ -497,7 +556,7 @@
     // =========================================================================
     // 0. KONFIGURASI SUPABASE AUTH (PROYEK MODULPINTAR)
     // =========================================================================
-    const SUPABASE_URL = "https://rqghggqpujwbmqcvuirz.supabase.co";
+    const SUPABASE_URL = "[https://rqghggqpujwbmqcvuirz.supabase.co](https://rqghggqpujwbmqcvuirz.supabase.co)";
     const SUPABASE_ANON_KEY = "sb_publishable_MDDjkj3iZ_ViT-yJl0ZLHA_JON5jPrt";
 
     const supabaseClient = (
@@ -557,7 +616,7 @@
       confirmBox.classList.remove("hidden");
     }
 
-    function showApp(user) {
+    async function showApp(user) {
       document.getElementById("gate-screen").classList.add("hidden");
       document.getElementById("main-app").classList.remove("hidden");
       document.getElementById("active-user-email").textContent = user.email || "";
@@ -565,7 +624,9 @@
         appInitialized = true;
         populateSchoolForm();
         renderKalenderEditor();
+        await loadHistoryFromStorage();
         renderHistory();
+        await updateStorageQuotaUI();
       }
     }
 
@@ -617,7 +678,7 @@
         });
         if (error) throw error;
         if (data?.session?.user) {
-          showApp(data.session.user);
+          await showApp(data.session.user);
         } else {
           showConfirmInstruction(email);
           document.getElementById("login-email").value = email;
@@ -670,7 +731,7 @@
           if (/email not confirmed/i.test(error.message)) showConfirmInstruction(email);
           throw error;
         }
-        if (data?.user) showApp(data.user);
+        if (data?.user) await showApp(data.user);
       } catch (err) {
         loginError.textContent = err.message || "Email atau password salah.";
         loginError.classList.remove("hidden");
@@ -700,7 +761,125 @@
     }
 
     // =========================================================================
-    // 2. DATA & NAVIGASI APLIKASI
+    // 2. PENYIMPANAN BESAR (INDEXEDDB + AMAN DARI QUOTA LOCALSTORAGE)
+    // =========================================================================
+    const IDB_NAME = "modulpintar_db_v1";
+    const IDB_STORE = "history";
+
+    function openHistoryDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("IndexedDB tidak didukung"));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGetAllHistory() {
+      const db = await openHistoryDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = () => {
+          const rows = (req.result || []).sort((a, b) => Number(b.id) - Number(a.id));
+          resolve(rows);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPutHistory(item) {
+      const db = await openHistoryDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbDeleteHistory(id) {
+      const db = await openHistoryDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbClearHistory() {
+      const db = await openHistoryDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 KB";
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    async function updateStorageQuotaUI() {
+      let used = 0, quota = 0;
+      if (navigator.storage && navigator.storage.estimate) {
+        try {
+          const est = await navigator.storage.estimate();
+          used = est.usage || 0;
+          quota = est.quota || 0;
+        } catch (_) {}
+      }
+      const lsLen = Object.keys(localStorage).reduce((acc, k) => acc + k.length + (localStorage.getItem(k) || "").length, 0) * 2;
+      const sideEl = document.getElementById("storage-sidebar-info");
+      const detailEl = document.getElementById("storage-detail-text");
+      if (sideEl) {
+        sideEl.textContent = quota
+          ? `Ruang: ${formatBytes(used)} / ${formatBytes(quota)}`
+          : `Cache LS: ${formatBytes(lsLen)}`;
+      }
+      if (detailEl) {
+        detailEl.textContent = quota
+          ? `IndexedDB aktif • Terpakai ${formatBytes(used)} dari ${formatBytes(quota)} • Riwayat: ${historyDocs.length} paket.`
+          : `IndexedDB aktif • Riwayat: ${historyDocs.length} paket • Cache localStorage: ${formatBytes(lsLen)}.`;
+      }
+    }
+
+    async function loadHistoryFromStorage() {
+      try { localStorage.removeItem("mp_history_v6"); } catch (_) {}
+      try {
+        const rows = await idbGetAllHistory();
+        historyDocs = rows.slice(0, 50);
+      } catch (_) {
+        historyDocs = [];
+      }
+    }
+
+    async function saveHistoryItem(item) {
+      historyDocs.unshift(item);
+      historyDocs = historyDocs.slice(0, 50);
+      try {
+        await idbPutHistory(item);
+        const all = await idbGetAllHistory();
+        if (all.length > 50) {
+          for (const extra of all.slice(50)) await idbDeleteHistory(extra.id);
+        }
+        historyDocs = (await idbGetAllHistory()).slice(0, 50);
+      } catch (_) {}
+      await updateStorageQuotaUI();
+    }
+
+    // =========================================================================
+    // 3. DATA & NAVIGASI APLIKASI
     // =========================================================================
     const JENJANG_MAP = {
       "PAUD / TK": ["TK A / Fase Fondasi", "TK B / Fase Fondasi"],
@@ -709,6 +888,25 @@
       "SMA / MA": ["X / Fase E", "XI / Fase F", "XII / Fase F"],
       "SMK / MAK": ["X / Fase E", "XI / Fase F", "XII / Fase F"]
     };
+
+    const FASE_PEERS = {
+      "PAUD / TK|TK A / Fase Fondasi": { fase: "Fase Fondasi", peer: "TK B / Fase Fondasi", note: "TK A dan TK B berada pada Fase Fondasi dengan CP yang sama. Pisahkan fokus materi kelas aktif." },
+      "PAUD / TK|TK B / Fase Fondasi": { fase: "Fase Fondasi", peer: "TK A / Fase Fondasi", note: "TK A dan TK B berada pada Fase Fondasi dengan CP yang sama. Pisahkan fokus materi kelas aktif." },
+      "SD / MI|I / Fase A": { fase: "Fase A", peer: "Kelas II / Fase A", note: "Kelas I dan II berada pada Fase A. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
+      "SD / MI|II / Fase A": { fase: "Fase A", peer: "Kelas I / Fase A", note: "Kelas I dan II berada pada Fase A. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
+      "SD / MI|III / Fase B": { fase: "Fase B", peer: "Kelas IV / Fase B", note: "Kelas III dan IV berada pada Fase B. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
+      "SD / MI|IV / Fase B": { fase: "Fase B", peer: "Kelas III / Fase B", note: "Kelas III dan IV berada pada Fase B. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
+      "SD / MI|V / Fase C": { fase: "Fase C", peer: "Kelas VI / Fase C", note: "Kelas V dan VI berada pada Fase C. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
+      "SD / MI|VI / Fase C": { fase: "Fase C", peer: "Kelas V / Fase C", note: "Kelas V dan VI berada pada Fase C. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
+      "SMP / MTs|VII / Fase D": { fase: "Fase D", peer: "Kelas VIII & IX / Fase D", note: "Kelas VII, VIII, dan IX berada pada Fase D. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
+      "SMP / MTs|VIII / Fase D": { fase: "Fase D", peer: "Kelas VII & IX / Fase D", note: "Kelas VII, VIII, dan IX berada pada Fase D. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
+      "SMP / MTs|IX / Fase D": { fase: "Fase D", peer: "Kelas VII & VIII / Fase D", note: "Kelas VII, VIII, dan IX berada pada Fase D. Pisahkan materi khusus kelas aktif agar tidak tumpang tindih." },
+      "SMA / MA|XI / Fase F": { fase: "Fase F", peer: "Kelas XII / Fase F", note: "Kelas XI dan XII berada pada Fase F dengan CP yang sama. Pisahkan materi khusus kelas aktif." },
+      "SMA / MA|XII / Fase F": { fase: "Fase F", peer: "Kelas XI / Fase F", note: "Kelas XI dan XII berada pada Fase F dengan CP yang sama. Pisahkan materi khusus kelas aktif." },
+      "SMK / MAK|XI / Fase F": { fase: "Fase F", peer: "Kelas XII / Fase F", note: "Kelas XI dan XII berada pada Fase F dengan CP yang sama. Pisahkan materi khusus kelas aktif." },
+      "SMK / MAK|XII / Fase F": { fase: "Fase F", peer: "Kelas XI / Fase F", note: "Kelas XI dan XII berada pada Fase F dengan CP yang sama. Pisahkan materi khusus kelas aktif." }
+    };
+
     const MONTHS_GANJIL = ["Juli", "Agustus", "September", "Oktober", "November", "Desember"];
     const MONTHS_GENAP = ["Januari", "Februari", "Maret", "April", "Mei", "Juni"];
     const DEFAULT_KALENDER_BULAN = [
@@ -727,7 +925,7 @@
     ];
 
     let school = JSON.parse(localStorage.getItem("mp_school_v6") || "{}");
-    let historyDocs = JSON.parse(localStorage.getItem("mp_history_v6") || "[]");
+    let historyDocs = [];
     let kalenderState = { fileName: "", uploadedAt: "", bulanEfektif: DEFAULT_KALENDER_BULAN.map(b => ({ ...b })) };
     let currentMeta = null;
     let currentData = null;
@@ -741,17 +939,43 @@
         b.classList.remove("bg-blue-800", "text-white");
         if (b.dataset.view === viewName) b.classList.add("bg-blue-800", "text-white");
       });
+      if (viewName === "riwayat") updateStorageQuotaUI();
     };
     document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchMainView(b.dataset.view)));
 
     const jenjangSelect = document.getElementById("f-jenjang");
     const kelasSelect = document.getElementById("f-kelas");
+
+    function updateFaseSplitUI() {
+      const jenjang = jenjangSelect.value;
+      const kelas = kelasSelect.value;
+      const info = FASE_PEERS[`${jenjang}|${kelas}`] || {
+        fase: kelas.split("/")[1]?.trim() || "Fase",
+        peer: "Kelas lain di fase yang sama",
+        note: "Gunakan kolom ini untuk memisahkan materi kelas aktif dari materi kelas lain yang berada dalam fase yang sama."
+      };
+      document.getElementById("fase-badge").textContent = info.fase;
+      document.getElementById("fase-info-banner").textContent = info.note;
+      document.getElementById("lbl-materi-kelas-aktif").textContent = `Materi Khusus Kelas ${kelas} (Wajib Dibahas)`;
+      document.getElementById("lbl-materi-kelas-lain").textContent = `Materi ${info.peer} (Dipisahkan / Jangan Dicampur)`;
+    }
+
     function updateKelasOptions() {
       const list = JENJANG_MAP[jenjangSelect.value] || [];
       kelasSelect.innerHTML = list.map(k => `<option value="${k}">${k}</option>`).join("");
+      updateFaseSplitUI();
     }
     jenjangSelect.addEventListener("change", updateKelasOptions);
+    kelasSelect.addEventListener("change", updateFaseSplitUI);
     updateKelasOptions();
+
+    document.getElementById("btn-swap-materi-fase").addEventListener("click", () => {
+      const a = document.getElementById("f-materi-kelas");
+      const b = document.getElementById("f-materi-fase-lain");
+      const tmp = a.value;
+      a.value = b.value;
+      b.value = tmp;
+    });
 
     const tahunSelect = document.getElementById("f-tahun");
     const tahunCustom = document.getElementById("f-tahun-custom");
@@ -857,7 +1081,7 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         school.logoDataUrl = ev.target.result;
-        localStorage.setItem("mp_school_v6", JSON.stringify(school));
+        try { localStorage.setItem("mp_school_v6", JSON.stringify(school)); } catch (_) {}
         updateLogoPreviewUI();
         if (currentData) renderDocTab(currentTab);
       };
@@ -866,7 +1090,7 @@
 
     document.getElementById("btn-remove-logo").addEventListener("click", () => {
       delete school.logoDataUrl;
-      localStorage.setItem("mp_school_v6", JSON.stringify(school));
+      try { localStorage.setItem("mp_school_v6", JSON.stringify(school)); } catch (_) {}
       updateLogoPreviewUI();
       if (currentData) renderDocTab(currentTab);
     });
@@ -890,17 +1114,37 @@
         namaGuru: document.getElementById("s-guru").value,
         namaKepalaSekolah: document.getElementById("s-kepsek").value
       };
-      localStorage.setItem("mp_school_v6", JSON.stringify(school));
+      try { localStorage.setItem("mp_school_v6", JSON.stringify(school)); } catch (_) {}
       if (currentData) renderDocTab(currentTab);
       alert("Identitas & Logo Sekolah tersimpan!");
     });
 
+    function parseMateriLines(raw) {
+      return String(raw || "")
+        .split(/\r?\n|,|;/)
+        .map(s => s.replace(/^\s*\d+[\).\-\s]*/, "").trim())
+        .filter(Boolean);
+    }
+
     function getFormMeta() {
       const tahun = tahunSelect.value === "__custom__" ? (tahunCustom.value.trim() || "2029/2030") : tahunSelect.value;
+      const jenjang = document.getElementById("f-jenjang").value;
+      const kelas = document.getElementById("f-kelas").value;
+      const peerInfo = FASE_PEERS[`${jenjang}|${kelas}`] || { fase: kelas.split("/")[1]?.trim() || "Fase", peer: "Kelas lain di fase yang sama" };
+      const materiKelasRaw = document.getElementById("f-materi-kelas").value.trim();
+      const materiFaseLainRaw = document.getElementById("f-materi-fase-lain").value.trim();
+
       return {
         kurikulum: document.getElementById("f-kurikulum").value,
-        jenjang: document.getElementById("f-jenjang").value,
-        kelas: document.getElementById("f-kelas").value,
+        jenjang,
+        kelas,
+        fase: peerInfo.fase,
+        peerKelas: peerInfo.peer,
+        materiKelasRaw,
+        materiKelasList: parseMateriLines(materiKelasRaw),
+        materiFaseLainRaw,
+        materiFaseLainList: parseMateriLines(materiFaseLainRaw),
+        strictClassSplit: document.getElementById("f-strict-class-split").checked,
         mapel: document.getElementById("f-mapel").value.trim(),
         semester: document.getElementById("f-semester").value,
         tahunPelajaran: tahun,
@@ -914,7 +1158,13 @@
     }
 
     function buildPrompt(meta) {
-      return `Susun perangkat ajar JSON valid untuk ${meta.mapel} (${meta.jenjang} ${meta.kelas}, TP ${meta.tahunPelajaran}, fokus ${meta.semester}, model ${meta.model}, ${meta.jpPerPertemuan} JP x ${meta.durasiJp} menit). CP/Topik: ${meta.cpInput || "otomatis"}. Kunci: cpUtama, analisisCpTp, atp, iktp, alokasiWaktu, prota, promes, modulAjarList, lkpd.`;
+      const materiAktif = meta.materiKelasList.length ? meta.materiKelasList.join(" | ") : "otomatis sesuai kelas";
+      const materiLain = meta.materiFaseLainList.length ? meta.materiFaseLainList.join(" | ") : "-";
+      const aturanPemisahan = meta.strictClassSplit
+        ? `ATURAN KETAT PEMISAHAN FASE (${meta.fase}): Seluruh PROTA, PROMES, ATP, IKTP, dan Modul Ajar HANYA boleh membahas materi khusus Kelas ${meta.kelas} (${materiAktif}). DILARANG memasukkan materi milik ${meta.peerKelas} (${materiLain}) ke perangkat kelas ini.`
+        : `Fokuskan pada materi Kelas ${meta.kelas} (${materiAktif}), dan bedakan dari ${meta.peerKelas} (${materiLain}).`;
+
+      return `Susun perangkat ajar JSON valid untuk ${meta.mapel} (${meta.jenjang} ${meta.kelas}, ${meta.fase}, TP ${meta.tahunPelajaran}, fokus ${meta.semester}, model ${meta.model}, ${meta.jpPerPertemuan} JP x ${meta.durasiJp} menit). ${aturanPemisahan} CP/Topik: ${meta.cpInput || "otomatis"}. Gunakan kunci: cpUtama, analisisCpTp (array of objects), atp (array of objects), iktp (array of objects), alokasiWaktu (array of objects), prota (array of objects), promes (array of objects), modulAjarList (array of objects), lkpd (array of objects).`;
     }
 
     function parseJsonSafe(raw) {
@@ -936,13 +1186,13 @@
       const meta = getFormMeta();
       const mode = document.querySelector("input[name='mode-ai']:checked").value;
       const loadEl = document.getElementById("status-loading"), errEl = document.getElementById("status-error");
-      errEl.classList.add("hidden"); loadEl.classList.remove("hidden");
+      errEl.classList.add("hidden"); errEl.innerHTML = ""; loadEl.classList.remove("hidden");
       try {
         let parsed;
         if (mode === "api") {
           const apiKey = document.getElementById("f-apikey").value.trim();
           if (!apiKey) throw new Error("Masukkan Gemini API Key Anda.");
-          const res = await fetch(`[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$){encodeURIComponent(apiKey)}`, {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ contents: [{ parts: [{ text: buildPrompt(meta) }] }], generationConfig: { temperature: 0.25, responseMimeType: "application/json" } })
@@ -954,25 +1204,180 @@
           parsed = parseJsonSafe(document.getElementById("f-manual-json").value);
         }
         currentMeta = meta; currentData = parsed;
-        historyDocs.unshift({ id: Date.now(), meta, data: parsed, createdAt: new Date().toLocaleDateString("id-ID") });
-        localStorage.setItem("mp_history_v6", JSON.stringify(historyDocs.slice(0, 20)));
+        await saveHistoryItem({ id: Date.now(), meta, data: parsed, createdAt: new Date().toLocaleDateString("id-ID") });
         renderHistory(); renderDocTab("analisis"); switchMainView("hasil");
       } catch (err) {
-        errEl.textContent = "Gagal: " + err.message; errEl.classList.remove("hidden");
+        errEl.innerHTML = `<div>Gagal: ${escapeHtml(err.message)}</div><button type="button" onclick="switchMainView('riwayat')" class="underline font-bold">Buka Riwayat & Kelola Penyimpanan</button>`;
+        errEl.classList.remove("hidden");
       } finally {
         loadEl.classList.add("hidden");
       }
     });
 
+    // =========================================================================
+    // 4. RENDER DOKUMEN TABEL RAPI (TIDAK MENAMPILKAN JSON MENTAH)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatHeader(key) {
+      return String(key)
+        .replace(/([A-Z])/g, " $1")
+        .replace(/[_-]+/g, " ")
+        .trim()
+        .replace(/^./, (c) => c.toUpperCase());
+    }
+
+    function renderValue(val) {
+      if (val === null || val === undefined || val === "") return "-";
+      if (Array.isArray(val)) {
+        if (!val.length) return "-";
+        if (typeof val[0] === "object" && val[0] !== null) {
+          return renderDynamicTable(val);
+        }
+        return `<ul style="margin:2px 0 2px 16px; padding:0;">${val.map(v => `<li>${escapeHtml(v)}</li>`).join("")}</ul>`;
+      }
+      if (typeof val === "object") {
+        return `<div style="font-size:9pt;">${Object.entries(val).map(([k, v]) => `<div><b>${escapeHtml(formatHeader(k))}:</b> ${renderValue(v)}</div>`).join("")}</div>`;
+      }
+      return escapeHtml(val).replace(/\n/g, "<br/>");
+    }
+
+    function renderDynamicTable(rows) {
+      if (!Array.isArray(rows) || !rows.length) return `<p style="font-style:italic; color:#64748b;">Tidak ada data tabel.</p>`;
+      if (typeof rows[0] !== "object" || rows[0] === null) {
+        return `<ol style="margin:4px 0 4px 18px;">${rows.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ol>`;
+      }
+      const cols = Array.from(new Set(rows.flatMap(r => Object.keys(r || {}))));
+      const thead = cols.map(c => `<th>${escapeHtml(formatHeader(c))}</th>`).join("");
+      const tbody = rows.map((row) => `
+        <tr>
+          ${cols.map(c => `<td>${renderValue(row?.[c])}</td>`).join("")}
+        </tr>
+      `).join("");
+      return `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
+    }
+
+    function renderSectionContent(data) {
+      if (data === null || data === undefined) return `<p>Data belum tersedia.</p>`;
+      if (Array.isArray(data)) return renderDynamicTable(data);
+      if (typeof data !== "object") return `<p style="text-align:justify;">${renderValue(data)}</p>`;
+
+      return Object.entries(data).map(([k, v]) => `
+        <div style="margin-top:10px;">
+          <div style="font-weight:bold; font-size:10.5pt; background:#eef2ff; padding:4px 8px; border-left:4px solid #1e3a8a; margin-bottom:4px;">
+            ${escapeHtml(formatHeader(k))}
+          </div>
+          ${renderValue(v)}
+        </div>
+      `).join("");
+    }
+
+    function buildDocHtml(tab, dataObj, metaObj) {
+      const d = dataObj || {};
+      const TAB_MAP = {
+        analisis: { title: "ANALISIS CAPAIAN PEMBELAJARAN (CP) → TUJUAN PEMBELAJARAN (TP)", data: d.analisisCpTp || d.analisis },
+        atp: { title: "ALUR TUJUAN PEMBELAJARAN (ATP)", data: d.atp },
+        iktp: { title: "INDIKATOR KETERCAPAIAN TUJUAN PEMBELAJARAN (IKTP)", data: d.iktp },
+        alokasi: { title: "ANALISIS ALOKASI WAKTU & MINGGU EFEKTIF", data: d.alokasiWaktu || d.alokasi },
+        prota: { title: "PROGRAM TAHUNAN (PROTA)", data: d.prota },
+        promes: { title: "PROGRAM SEMESTER (PROMES)", data: d.promes },
+        modul: { title: "MODUL AJAR / RENCANA PEMBELAJARAN", data: d.modulAjarList || d.modul },
+        lkpd: { title: "LEMBAR KERJA PESERTA DIDIK (LKPD)", data: d.lkpd }
+      };
+
+      const info = TAB_MAP[tab] || { title: tab.toUpperCase(), data: d };
+      const logoCell = school.logoDataUrl
+        ? `<td width="14%" style="text-align:center;"><img src="${school.logoDataUrl}" style="max-height:68px; max-width:68px; margin:0 auto;" /></td>`
+        : "";
+      const kop = `
+        <table class="kop-table">
+          <tr>
+            ${logoCell}
+            <td style="text-align:center;">
+              ${school.namaYayasan ? `<div style="font-weight:bold; font-size:10.5pt; text-transform:uppercase;">${escapeHtml(school.namaYayasan)}</div>` : ""}
+              <div style="font-weight:bold; font-size:14pt; text-transform:uppercase;">${escapeHtml(school.namaSekolah || "NAMA SEKOLAH")}</div>
+              <div style="font-size:9pt;">${escapeHtml(school.alamat || "")}</div>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      const identitas = metaObj ? `
+        <table style="margin:6px 0 10px 0; font-size:9.5pt;">
+          <tr>
+            <td style="border:none; width:18%;"><b>Mata Pelajaran</b></td><td style="border:none; width:32%;">: ${escapeHtml(metaObj.mapel)}</td>
+            <td style="border:none; width:18%;"><b>Kelas / Fase</b></td><td style="border:none; width:32%;">: ${escapeHtml(metaObj.kelas)} (${escapeHtml(metaObj.fase)})</td>
+          </tr>
+          <tr>
+            <td style="border:none;"><b>Semester</b></td><td style="border:none;">: ${escapeHtml(metaObj.semester)}</td>
+            <td style="border:none;"><b>Tahun Pelajaran</b></td><td style="border:none;">: ${escapeHtml(metaObj.tahunPelajaran)}</td>
+          </tr>
+        </table>
+      ` : "";
+
+      const cpBox = d.cpUtama && tab === "analisis" ? `
+        <div style="border:1px solid #000; padding:8px; margin-bottom:10px; background:#f8fafc; font-size:9.5pt; text-align:justify;">
+          <b>Capaian Pembelajaran (CP):</b><br/>${escapeHtml(d.cpUtama)}
+        </div>
+      ` : "";
+
+      const bodyHtml = info.data !== undefined
+        ? renderSectionContent(info.data)
+        : `<p style="font-style:italic; color:#64748b;">Bagian <b>${escapeHtml(tab)}</b> tidak ditemukan dalam JSON hasil AI.</p>`;
+
+      const ttd = `
+        <table style="margin-top:24px; border:none; font-size:10pt;">
+          <tr>
+            <td style="border:none; width:50%; text-align:center;">
+              Mengetahui,<br/>Kepala Sekolah<br/><br/><br/><br/>
+              <b><u>${escapeHtml(school.namaKepalaSekolah || "Nama Kepala Sekolah")}</u></b>
+            </td>
+            <td style="border:none; width:50%; text-align:center;">
+              Guru Mata Pelajaran<br/><br/><br/><br/><br/>
+              <b><u>${escapeHtml(school.namaGuru || "Nama Guru")}</u></b>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      return `
+        ${kop}
+        <div style="text-align:center; font-weight:bold; font-size:12pt; text-transform:uppercase; margin:8px 0 4px 0;">
+          ${escapeHtml(info.title)}
+        </div>
+        ${identitas}
+        ${cpBox}
+        ${bodyHtml}
+        ${ttd}
+      `;
+    }
+
     function renderDocTab(tab) {
       currentTab = tab;
       document.querySelectorAll(".tab-doc").forEach(b => {
-        b.className = b.dataset.tab === tab ? "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white" : "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700";
+        b.className = b.dataset.tab === tab
+          ? "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white"
+          : "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700";
       });
-      const logoCell = school.logoDataUrl ? `<td width="13%" style="text-align:center;"><img src="${school.logoDataUrl}" style="max-height:66px; max-width:66px; margin:0 auto;" /></td>` : "";
-      const kop = `<table class="kop-table"><tr>${logoCell}<td style="text-align:center;"><div style="font-weight:bold; font-size:14pt; text-transform:uppercase;">${school.namaSekolah || "NAMA SEKOLAH"}</div><div style="font-size:9pt;">${school.alamat || ""}</div></td></tr></table>`;
-      const d = currentData || {};
-      document.getElementById("printable-area").innerHTML = `${kop}<div class="text-center font-bold text-base uppercase mb-3">${tab.toUpperCase()} — ${currentMeta?.mapel || ""}</div><pre class="text-xs whitespace-pre-wrap">${JSON.stringify(d[tab] || d, null, 2)}</pre>`;
+      document.getElementById("printable-area").innerHTML = buildDocHtml(tab, currentData, currentMeta);
+    }
+
+    function wrapWordHtml(bodyHtml) {
+      return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html140"><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",Times,serif;font-size:11pt;color:#000;}table{width:100%;border-collapse:collapse;margin:8px 0;font-size:9.5pt;}th,td{border:1px solid #000;padding:4px 6px;vertical-align:top;}th{background:#d9e1f2;font-weight:bold;}.kop-table,.kop-table td{border:none !important;}</style></head><body>${bodyHtml}</body></html>`;
+    }
+
+    function exportWordCurrent() {
+      const area = document.getElementById("printable-area");
+      if (!area || !currentData) return alert("Belum ada dokumen untuk diunduh.");
+      const safeMapel = (currentMeta?.mapel || "Dokumen").replace(/[^a-zA-Z0-9_-]+/g, "_");
+      const blob = new Blob(["\ufeff", wrapWordHtml(area.innerHTML)], { type: "application/msword;charset=utf-8" });
+      window.saveAs(blob, `${currentTab}_${safeMapel}.doc`);
     }
 
     document.querySelectorAll(".tab-doc").forEach(b => b.addEventListener("click", () => renderDocTab(b.dataset.tab)));
@@ -982,31 +1387,86 @@
       e.target.textContent = editEnabled ? "✅ Selesai Edit" : "✏️ Edit";
     });
     document.getElementById("btn-pdf").addEventListener("click", () => window.print());
+    document.getElementById("btn-word").addEventListener("click", exportWordCurrent);
     document.getElementById("btn-excel").addEventListener("click", () => {
       if (!currentData || !window.XLSX) return;
       const wb = window.XLSX.utils.book_new();
-      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet([["Mapel", currentMeta.mapel], ["Kelas", currentMeta.kelas]]), "Ringkasan");
+      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet([
+        ["Mapel", currentMeta.mapel],
+        ["Kelas", currentMeta.kelas],
+        ["Fase", currentMeta.fase || ""],
+        ["Materi Kelas Aktif", (currentMeta.materiKelasList || []).join("; ")],
+        ["Materi Fase Lain", (currentMeta.materiFaseLainList || []).join("; ")]
+      ]), "Ringkasan");
       window.XLSX.writeFile(wb, `Perangkat_${currentMeta.mapel.replace(/\s+/g, "_")}.xlsx`);
     });
     document.getElementById("btn-zip").addEventListener("click", async () => {
       if (!currentData || !window.JSZip) return;
+      const safeMapel = (currentMeta?.mapel || "Dokumen").replace(/[^a-zA-Z0-9_-]+/g, "_");
       const zip = new window.JSZip();
+      const tabs = ["analisis", "atp", "iktp", "alokasi", "prota", "promes", "modul", "lkpd"];
+      tabs.forEach((t, idx) => {
+        zip.file(`${idx + 1}_${t}_${safeMapel}.doc`, "\ufeff" + wrapWordHtml(buildDocHtml(t, currentData, currentMeta)));
+      });
       zip.file("perangkat.json", JSON.stringify({ meta: currentMeta, data: currentData }, null, 2));
-      window.saveAs(await zip.generateAsync({ type: "blob" }), `Perangkat_${currentMeta.mapel.replace(/\s+/g, "_")}.zip`);
+      window.saveAs(await zip.generateAsync({ type: "blob" }), `Perangkat_${safeMapel}.zip`);
     });
 
     function renderHistory() {
       const grid = document.getElementById("history-grid");
-      if (!historyDocs.length) { grid.innerHTML = `<div class="text-xs text-slate-500">Belum ada perangkat tersimpan.</div>`; return; }
+      if (!historyDocs.length) {
+        grid.innerHTML = `<div class="text-xs text-slate-500 bg-white p-6 rounded-2xl border border-slate-200 col-span-2 text-center">Belum ada perangkat tersimpan.</div>`;
+        return;
+      }
       grid.innerHTML = "";
       historyDocs.forEach((item) => {
+        const approxBytes = new Blob([JSON.stringify(item)]).size;
         const div = document.createElement("div");
-        div.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2";
-        div.innerHTML = `<div class="font-extrabold text-sm">${item.meta.mapel} — ${item.meta.kelas}</div><div class="text-xs text-slate-500">${item.createdAt}</div><button class="btn-open bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Buka</button>`;
-        div.querySelector(".btn-open").addEventListener("click", () => { currentMeta = item.meta; currentData = item.data; renderDocTab("analisis"); switchMainView("hasil"); });
+        div.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5";
+        div.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-sm text-slate-900">${escapeHtml(item.meta?.mapel || "Mapel")} — ${escapeHtml(item.meta?.kelas || "")}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(item.createdAt || "-")} • ${formatBytes(approxBytes)}</div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" class="btn-open bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Buka</button>
+            <button type="button" class="btn-del bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Hapus</button>
+          </div>
+        `;
+        div.querySelector(".btn-open").addEventListener("click", () => {
+          currentMeta = item.meta; currentData = item.data;
+          renderDocTab("analisis"); switchMainView("hasil");
+        });
+        div.querySelector(".btn-del").addEventListener("click", async () => {
+          historyDocs = historyDocs.filter(h => h.id !== item.id);
+          try { await idbDeleteHistory(item.id); } catch (_) {}
+          renderHistory();
+          await updateStorageQuotaUI();
+        });
         grid.appendChild(div);
       });
     }
+
+    document.getElementById("btn-purge-old").addEventListener("click", async () => {
+      if (historyDocs.length <= 3) return alert("Riwayat sudah 3 atau kurang.");
+      const removed = historyDocs.slice(3);
+      historyDocs = historyDocs.slice(0, 3);
+      for (const r of removed) {
+        try { await idbDeleteHistory(r.id); } catch (_) {}
+      }
+      renderHistory();
+      await updateStorageQuotaUI();
+    });
+
+    document.getElementById("btn-clear-all-history").addEventListener("click", async () => {
+      if (!confirm("Hapus semua riwayat perangkat tersimpan?")) return;
+      historyDocs = [];
+      try { await idbClearHistory(); localStorage.removeItem("mp_history_v6"); } catch (_) {}
+      renderHistory();
+      await updateStorageQuotaUI();
+    });
   </script>
 </body>
 </html>
