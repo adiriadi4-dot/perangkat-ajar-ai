@@ -1026,7 +1026,7 @@
         ? `ATURAN KETAT PEMISAHAN FASE (${meta.fase}): Seluruh PROTA, PROMES, ATP, IKTP, dan Modul Ajar HANYA boleh membahas materi khusus Kelas ${meta.kelas} (${materiAktif}). DILARANG memasukkan materi milik ${meta.peerKelas} (${materiLain}) ke perangkat kelas ini.`
         : `Fokuskan pada materi Kelas ${meta.kelas} (${materiAktif}), dan bedakan dari ${meta.peerKelas} (${materiLain}).`;
 
-      return `Susun perangkat ajar JSON valid untuk ${meta.mapel} (${meta.jenjang} ${meta.kelas}, ${meta.fase}, TP ${meta.tahunPelajaran}, fokus ${meta.semester}, model ${meta.model}, ${meta.jpPerPertemuan} JP x ${meta.durasiJp} menit). ${aturanPemisahan} CP/Topik: ${meta.cpInput || "otomatis"}. Kunci: cpUtama, analisisCpTp, atp, iktp, alokasiWaktu, prota, promes, modulAjarList, lkpd.`;
+      return `Susun perangkat ajar JSON valid untuk ${meta.mapel} (${meta.jenjang} ${meta.kelas}, ${meta.fase}, TP ${meta.tahunPelajaran}, fokus ${meta.semester}, model ${meta.model}, ${meta.jpPerPertemuan} JP x ${meta.durasiJp} menit). ${aturanPemisahan} CP/Topik: ${meta.cpInput || "otomatis"}. Gunakan kunci: cpUtama, analisisCpTp (array of objects), atp (array of objects), iktp (array of objects), alokasiWaktu (array of objects), prota (array of objects), promes (array of objects), modulAjarList (array of objects), lkpd (array of objects).`;
     }
 
     function parseJsonSafe(raw) {
@@ -1076,16 +1076,155 @@
       }
     });
 
+    // =========================================================================
+    // 3. RENDER DOKUMEN TABEL RAPI (TIDAK MENAMPILKAN JSON MENTAH)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatHeader(key) {
+      return String(key)
+        .replace(/([A-Z])/g, " $1")
+        .replace(/[_-]+/g, " ")
+        .trim()
+        .replace(/^./, (c) => c.toUpperCase());
+    }
+
+    function renderValue(val) {
+      if (val === null || val === undefined || val === "") return "-";
+      if (Array.isArray(val)) {
+        if (!val.length) return "-";
+        if (typeof val[0] === "object" && val[0] !== null) {
+          return renderDynamicTable(val);
+        }
+        return `<ul style="margin:2px 0 2px 16px; padding:0;">${val.map(v => `<li>${escapeHtml(v)}</li>`).join("")}</ul>`;
+      }
+      if (typeof val === "object") {
+        return `<div style="font-size:9pt;">${Object.entries(val).map(([k, v]) => `<div><b>${escapeHtml(formatHeader(k))}:</b> ${renderValue(v)}</div>`).join("")}</div>`;
+      }
+      return escapeHtml(val).replace(/\n/g, "<br/>");
+    }
+
+    function renderDynamicTable(rows) {
+      if (!Array.isArray(rows) || !rows.length) return `<p style="font-style:italic; color:#64748b;">Tidak ada data tabel.</p>`;
+      if (typeof rows[0] !== "object" || rows[0] === null) {
+        return `<ol style="margin:4px 0 4px 18px;">${rows.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ol>`;
+      }
+      const cols = Array.from(new Set(rows.flatMap(r => Object.keys(r || {}))));
+      const thead = cols.map(c => `<th>${escapeHtml(formatHeader(c))}</th>`).join("");
+      const tbody = rows.map((row) => `
+        <tr>
+          ${cols.map(c => `<td>${renderValue(row?.[c])}</td>`).join("")}
+        </tr>
+      `).join("");
+      return `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
+    }
+
+    function renderSectionContent(data) {
+      if (data === null || data === undefined) return `<p>Data belum tersedia.</p>`;
+      if (Array.isArray(data)) return renderDynamicTable(data);
+      if (typeof data !== "object") return `<p style="text-align:justify;">${renderValue(data)}</p>`;
+
+      return Object.entries(data).map(([k, v]) => `
+        <div style="margin-top:10px;">
+          <div style="font-weight:bold; font-size:10.5pt; background:#eef2ff; padding:4px 8px; border-left:4px solid #1e3a8a; margin-bottom:4px;">
+            ${escapeHtml(formatHeader(k))}
+          </div>
+          ${renderValue(v)}
+        </div>
+      `).join("");
+    }
+
     function renderDocTab(tab) {
       currentTab = tab;
       document.querySelectorAll(".tab-doc").forEach(b => {
-        b.className = b.dataset.tab === tab ? "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white" : "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700";
+        b.className = b.dataset.tab === tab
+          ? "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white"
+          : "tab-doc px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700";
       });
-      const logoCell = school.logoDataUrl ? `<td width="13%" style="text-align:center;"><img src="${school.logoDataUrl}" style="max-height:66px; max-width:66px; margin:0 auto;" /></td>` : "";
-      const kop = `<table class="kop-table"><tr>${logoCell}<td style="text-align:center;"><div style="font-weight:bold; font-size:14pt; text-transform:uppercase;">${school.namaSekolah || "NAMA SEKOLAH"}</div><div style="font-size:9pt;">${school.alamat || ""}</div></td></tr></table>`;
-      const metaInfo = currentMeta ? `<div style="font-size:9.5pt; margin-bottom:8px;"><b>Kelas / Fase:</b> ${currentMeta.kelas} (${currentMeta.fase}) &nbsp;|&nbsp; <b>Materi Kelas Aktif:</b> ${currentMeta.materiKelasList.length ? currentMeta.materiKelasList.join(", ") : "Otomatis"}</div>` : "";
+
       const d = currentData || {};
-      document.getElementById("printable-area").innerHTML = `${kop}<div class="text-center font-bold text-base uppercase mb-2">${tab.toUpperCase()} — ${currentMeta?.mapel || ""}</div>${metaInfo}<pre class="text-xs whitespace-pre-wrap">${JSON.stringify(d[tab] || d, null, 2)}</pre>`;
+      const TAB_MAP = {
+        analisis: { title: "ANALISIS CAPAIAN PEMBELAJARAN (CP) → TUJUAN PEMBELAJARAN (TP)", data: d.analisisCpTp || d.analisis },
+        atp: { title: "ALUR TUJUAN PEMBELAJARAN (ATP)", data: d.atp },
+        iktp: { title: "INDIKATOR KETERCAPAIAN TUJUAN PEMBELAJARAN (IKTP)", data: d.iktp },
+        alokasi: { title: "ANALISIS ALOKASI WAKTU & MINGGU EFEKTIF", data: d.alokasiWaktu || d.alokasi },
+        prota: { title: "PROGRAM TAHUNAN (PROTA)", data: d.prota },
+        promes: { title: "PROGRAM SEMESTER (PROMES)", data: d.promes },
+        modul: { title: "MODUL AJAR / RENCANA PEMBELAJARAN", data: d.modulAjarList || d.modul },
+        lkpd: { title: "LEMBAR KERJA PESERTA DIDIK (LKPD)", data: d.lkpd }
+      };
+
+      const info = TAB_MAP[tab] || { title: tab.toUpperCase(), data: d };
+      const logoCell = school.logoDataUrl
+        ? `<td width="14%" style="text-align:center;"><img src="${school.logoDataUrl}" style="max-height:68px; max-width:68px; margin:0 auto;" /></td>`
+        : "";
+      const kop = `
+        <table class="kop-table">
+          <tr>
+            ${logoCell}
+            <td style="text-align:center;">
+              ${school.namaYayasan ? `<div style="font-weight:bold; font-size:10.5pt; text-transform:uppercase;">${escapeHtml(school.namaYayasan)}</div>` : ""}
+              <div style="font-weight:bold; font-size:14pt; text-transform:uppercase;">${escapeHtml(school.namaSekolah || "NAMA SEKOLAH")}</div>
+              <div style="font-size:9pt;">${escapeHtml(school.alamat || "")}</div>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      const identitas = currentMeta ? `
+        <table style="margin:6px 0 10px 0; font-size:9.5pt;">
+          <tr>
+            <td style="border:none; width:18%;"><b>Mata Pelajaran</b></td><td style="border:none; width:32%;">: ${escapeHtml(currentMeta.mapel)}</td>
+            <td style="border:none; width:18%;"><b>Kelas / Fase</b></td><td style="border:none; width:32%;">: ${escapeHtml(currentMeta.kelas)} (${escapeHtml(currentMeta.fase)})</td>
+          </tr>
+          <tr>
+            <td style="border:none;"><b>Semester</b></td><td style="border:none;">: ${escapeHtml(currentMeta.semester)}</td>
+            <td style="border:none;"><b>Tahun Pelajaran</b></td><td style="border:none;">: ${escapeHtml(currentMeta.tahunPelajaran)}</td>
+          </tr>
+        </table>
+      ` : "";
+
+      const cpBox = d.cpUtama && tab === "analisis" ? `
+        <div style="border:1px solid #000; padding:8px; margin-bottom:10px; background:#f8fafc; font-size:9.5pt; text-align:justify;">
+          <b>Capaian Pembelajaran (CP):</b><br/>${escapeHtml(d.cpUtama)}
+        </div>
+      ` : "";
+
+      const bodyHtml = info.data !== undefined
+        ? renderSectionContent(info.data)
+        : `<p style="font-style:italic; color:#64748b;">Bagian <b>${escapeHtml(tab)}</b> tidak ditemukan dalam JSON hasil AI. Pastikan kunci JSON sesuai (<code>analisisCpTp, atp, iktp, alokasiWaktu, prota, promes, modulAjarList, lkpd</code>).</p>`;
+
+      const ttd = `
+        <table style="margin-top:24px; border:none; font-size:10pt;">
+          <tr>
+            <td style="border:none; width:50%; text-align:center;">
+              Mengetahui,<br/>Kepala Sekolah<br/><br/><br/><br/>
+              <b><u>${escapeHtml(school.namaKepalaSekolah || "Nama Kepala Sekolah")}</u></b>
+            </td>
+            <td style="border:none; width:50%; text-align:center;">
+              Guru Mata Pelajaran<br/><br/><br/><br/><br/>
+              <b><u>${escapeHtml(school.namaGuru || "Nama Guru")}</u></b>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      document.getElementById("printable-area").innerHTML = `
+        ${kop}
+        <div style="text-align:center; font-weight:bold; font-size:12pt; text-transform:uppercase; margin:8px 0 4px 0;">
+          ${escapeHtml(info.title)}
+        </div>
+        ${identitas}
+        ${cpBox}
+        ${bodyHtml}
+        ${ttd}
+      `;
     }
 
     document.querySelectorAll(".tab-doc").forEach(b => b.addEventListener("click", () => renderDocTab(b.dataset.tab)));
