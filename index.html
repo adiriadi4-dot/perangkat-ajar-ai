@@ -72,6 +72,7 @@
         position: absolute; left: 0; top: 0; width: 100%; max-width: 100% !important;
         box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important;
       }
+      .no-print { display: none !important; }
       .page-break { page-break-before: always; }
       tr, td, th, .lkpd-card { page-break-inside: avoid; }
     }
@@ -134,7 +135,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
             <div>
               <h2 class="text-xl md:text-2xl font-extrabold text-slate-900">Buat 8 Dokumen Perangkat Ajar Terintegrasi</h2>
-              <p class="text-xs md:text-sm text-slate-500 mt-0.5"><b>PROTA, Analisis Alokasi Waktu, CP-TP, ATP & IKTP</b> otomatis mencakup <b>1 Tahun Penuh (Semester 1 & 2)</b> dengan kode TP yang seragam di seluruh file.</p>
+              <p class="text-xs md:text-sm text-slate-500 mt-0.5"><b>PROTA, Analisis Alokasi Waktu, CP-TP, ATP & IKTP</b> otomatis mencakup <b>1 Tahun Penuh (Semester 1 & 2)</b> dengan kode TP yang seragam. <b>Setiap materi pada Analisis Alokasi Waktu memiliki 1 Modul Ajar tersendiri</b>.</p>
             </div>
             <button type="button" onclick="switchMainView('sekolah')" class="text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-2 rounded-xl hover:bg-blue-100">
               🏫 Atur Kop & Logo Sekolah
@@ -394,6 +395,7 @@
     let currentMeta = null;
     let currentData = null;
     let currentTab = "analisis";
+    let currentModulIndex = 0;
     let editEnabled = false;
 
     const savedSession = JSON.parse(localStorage.getItem("mp_session_v6") || "null");
@@ -550,8 +552,23 @@
       alert("Identitas & Logo Sekolah berhasil disimpan!");
     });
 
+    // Helper: Ambil seluruh daftar Modul Ajar (mendukung multi-modul & riwayat lama)
+    function getModulList() {
+      if (!currentData) return [];
+      if (Array.isArray(currentData.modulAjarList) && currentData.modulAjarList.length > 0) {
+        return currentData.modulAjarList;
+      }
+      if (Array.isArray(currentData.modulAjar) && currentData.modulAjar.length > 0) {
+        return currentData.modulAjar;
+      }
+      if (currentData.modulAjar) {
+        return [currentData.modulAjar];
+      }
+      return [];
+    }
+
     // =========================================================================
-    // 3. PROMPT TERINTEGRASI: PROTA 1 TAHUN (SEMESTER 1 & 2) + KODE TP SERAGAM
+    // 3. PROMPT TERINTEGRASI: PROTA 1 TAHUN + MULTI MODUL AJAR PER MATERI
     // =========================================================================
     function getFormMeta() {
       return {
@@ -586,7 +603,7 @@
 - Mata Pelajaran: ${meta.mapel}
 - Tahun Pelajaran: ${meta.tahunPelajaran}
 - Fokus Semester Modul Ajar & PROMES: ${meta.semester}
-- Alokasi Waktu Modul Ajar: ${meta.jumlahPertemuan} Pertemuan x ${meta.jpPerPertemuan} JP = ${totalJpModul} JP (1 JP = ${meta.durasiJp} menit; setiap pertemuan tepat ${menitPerPertemuan} menit).
+- Alokasi Waktu per Pertemuan: ${meta.jpPerPertemuan} JP (1 JP = ${meta.durasiJp} menit; setiap pertemuan tepat ${menitPerPertemuan} menit).
 - Model Pembelajaran: ${meta.model}
 - ${instruksiCp}
 
@@ -595,15 +612,20 @@ ATURAN KONSISTENSI MUTLAK (WAJIB DIPATUHI):
    - Pecah CP 1 tahun menjadi 6 hingga 8 Tujuan Pembelajaran (TP) yang bernomor kode berurutan untuk Semester 1 dan Semester 2 (contoh untuk kelas X: "10.1.1", "10.1.2", "10.1.3" untuk Semester 1; dan "10.2.1", "10.2.2", "10.2.3" untuk Semester 2).
    - Urutkan TP pada "atp" dan "prota" mulai dari materi yang paling mudah (Semester 1) ke materi yang lebih kompleks (Semester 2).
 2. **Kode TP & Rumusan TP HARUS IDENTIK di Seluruh Dokumen:**
-   - Teks "kodeTp" dan "tp" pada "analisisCpTp" WAJIB SAMA PERSIS (100% identik kata per kata) dengan yang ada pada "atp", "iktp", "prota", "promes", dan "modulAjar"!
+   - Teks "kodeTp" dan "tp" pada "analisisCpTp" WAJIB SAMA PERSIS (100% identik kata per kata) dengan yang ada pada "atp", "iktp", "prota", "promes", "modulAjarList", dan "modulAjar"!
 3. **Analisis Alokasi Waktu & PROTA Wajib 12 Bulan (Juli – Juni, Semester 1 & 2):**
    - Pada "alokasiWaktu.bulanEfektif", wajib isi lengkap **12 bulan** mulai dari **Juli s.d. Desember (Semester "1")** dan **Januari s.d. Juni (Semester "2")**, lengkap dengan Jumlah Minggu, Minggu Tidak Efektif, Minggu Efektif, dan Keterangan (MPLS, STS/PTS, SAS/PAT, Libur Semester).
    - Pada "prota", wajib tampilkan seluruh TP **Semester "1" dan Semester "2"** sehingga total JP setahun penuh sesuai dengan jumlah jam efektif pada Analisis Alokasi Waktu (dikurangi JP cadangan).
-4. **PROMES & Modul Ajar Mengikuti Fokus Semester (${meta.semester}):**
+4. **MULTI MODUL AJAR (1 MATERI = 1 MODUL AJAR — WAJIB!):**
+   - Pada field **"modulAjarList"**, buat array Modul Ajar yang **JUMLAHNYA SAMA PERSIS dengan jumlah materi pada "alokasiWaktu.distribusiMateri"**. Contoh: jika di "alokasiWaktu.distribusiMateri" ada 5 materi, maka **"modulAjarList" WAJIB berisi 5 objek Modul Ajar** (1 Modul Ajar untuk setiap materi).
+   - **Jumlah pertemuan ("pertemuan")** di setiap Modul Ajar WAJIB dihitung dari alokasi JP materi tersebut pada "alokasiWaktu.distribusiMateri" dibagi ${meta.jpPerPertemuan} JP per pertemuan (dibulatkan ke atas). Contoh: jika Materi 1 memiliki alokasi 6 JP dan 1 pertemuan = ${meta.jpPerPertemuan} JP, maka Materi 1 memiliki ${Math.ceil(6 / meta.jpPerPertemuan)} pertemuan lengkap.
+   - Cantumkan "materiNo", "semester", "alokasiJp", dan "jumlahPertemuan" pada setiap objek di "modulAjarList".
+   - Field "modulAjar" isi dengan salinan objek pertama dari "modulAjarList" untuk kompatibilitas.
+5. **PROMES Mengikuti Fokus Semester (${meta.semester}):**
    - Jika fokus semester adalah "Ganjil (1)", isi "promes" dengan TP Semester 1 pada bulan Juli–Desember. Jika "Genap (2)", isi "promes" dengan TP Semester 2 pada bulan Januari–Juni. Jika "Ganjil (1) dan Genap (2)", isi keduanya (Juli–Juni).
-5. **Pendekatan Deep Learning & 8 Dimensi Profil Lulusan:** Integrasikan 8 Dimensi Profil Lulusan (Keimanan & Ketakwaan, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, Komunikasi) serta tahap Memahami, Mengaplikasi, Merefleksi dengan nuansa Mindful, Meaningful, Joyful.
-6. **LKPD Berilustrasi SVG:** Buat ${meta.jumlahPertemuan} LKPD (1 per pertemuan) yang merujuk langsung pada Kode TP terkait dan menyertakan ilustrasi <svg viewBox='0 0 420 200' xmlns='http://www.w3.org/2000/svg'>...</svg> (gunakan tanda kutip tunggal di dalam SVG).
-7. Keluarkan HANYA objek JSON valid di dalam \`\`\`json ... \`\`\`.
+6. **Pendekatan Deep Learning & 8 Dimensi Profil Lulusan:** Integrasikan 8 Dimensi Profil Lulusan (Keimanan & Ketakwaan, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, Komunikasi) serta tahap Memahami, Mengaplikasi, Merefleksi dengan nuansa Mindful, Meaningful, Joyful.
+7. **LKPD Berilustrasi SVG:** Buat ${meta.jumlahPertemuan} LKPD (1 per pertemuan) yang merujuk langsung pada Kode TP terkait dan menyertakan ilustrasi <svg viewBox='0 0 420 200' xmlns='http://www.w3.org/2000/svg'>...</svg> (gunakan tanda kutip tunggal di dalam SVG).
+8. Keluarkan HANYA objek JSON valid di dalam \`\`\`json ... \`\`\`.
 
 STRUKTUR JSON WAJIB:
 {
@@ -692,8 +714,46 @@ STRUKTUR JSON WAJIB:
       ]
     }
   ],
+  "modulAjarList": [
+    {
+      "materiNo": 1,
+      "semester": "1",
+      "alokasiJp": 18,
+      "jumlahPertemuan": 9,
+      "materiPokok": "Materi 1 (Sama persis dengan distribusiMateri no 1)",
+      "profilLulusan": "Uraian 8 Dimensi Profil Lulusan relevan",
+      "targetPesertaDidik": "Peserta didik reguler kelas ${meta.kelas}",
+      "jumlahSiswa": "32 - 46 orang",
+      "saranaPrasarana": "Alat, media, dan sumber belajar",
+      "kondisiAwal": "Pengetahuan awal & kesulitan yang mungkin muncul",
+      "interdisipliner": "Keterkaitan lintas mata pelajaran",
+      "pemahamanBermakna": "Manfaat jangka panjang bagi kehidupan siswa",
+      "pertanyaanPemantik": ["Pertanyaan 1?", "Pertanyaan 2?"],
+      "persiapan": "Persiapan guru sebelum pembelajaran",
+      "asesmen": { "diagnostik": "...", "formatif": "...", "sumatif": "..." },
+      "deepLearning": { "mindful": "...", "meaningful": "...", "joyful": "..." },
+      "pertemuan": [
+        {
+          "pertemuanKe": 1,
+          "judul": "Judul Pertemuan",
+          "kodeTp": "10.1.1",
+          "tpPertemuan": "Tujuan pembelajaran pertemuan ini",
+          "pendahuluan": { "menit": ${menitPendahuluan}, "pilar": "Mindful", "langkah": ["Guru membuka kelas dengan salam dan doa", "Guru melakukan apersepsi dan menyampaikan tujuan pembelajaran"] },
+          "inti": { "menit": ${menitInti}, "pilar": "Meaningful & Joyful (Memahami, Mengaplikasi, Merefleksi)", "langkah": ["Tahap Memahami: ...", "Tahap Mengaplikasi: ...", "Tahap Merefleksi: ..."] },
+          "penutup": { "menit": ${menitPenutup}, "langkah": ["Guru dan peserta didik menyimpulkan materi dan refleksi", "Guru menutup pelajaran dengan doa"] }
+        }
+      ],
+      "diferensiasi": { "konten": "...", "proses": "...", "produk": "..." },
+      "pengayaan": "...",
+      "remedial": "...",
+      "refleksiGuru": "...",
+      "refleksiSiswa": "...",
+      "glosarium": [{ "istilah": "...", "definisi": "..." }],
+      "daftarPustaka": ["..."]
+    }
+  ],
   "modulAjar": {
-    "materiPokok": "Materi pokok utama modul ini",
+    "materiPokok": "Materi pokok utama (salinan objek pertama modulAjarList)",
     "profilLulusan": "Uraian 8 Dimensi Profil Lulusan relevan",
     "targetPesertaDidik": "Peserta didik reguler kelas ${meta.kelas}",
     "jumlahSiswa": "32 - 46 orang",
@@ -786,7 +846,7 @@ STRUKTUR JSON WAJIB:
           if (!apiKey) throw new Error("Masukkan Gemini API Key Anda atau pilih Mode Gratis.");
           localStorage.setItem("mp_gemini_key_v6", apiKey);
 
-          loadTxt.textContent = `AI sedang menganalisis CP ${meta.mapel} menjadi TP Semester 1 & 2 & menyusun 8 dokumen...`;
+          loadTxt.textContent = `AI sedang menganalisis CP ${meta.mapel} menjadi TP Semester 1 & 2 & menyusun seluruh Modul Ajar...`;
           const res = await fetch(`[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$){encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -808,12 +868,13 @@ STRUKTUR JSON WAJIB:
           parsed = parseJsonSafe(raw);
         }
 
-        if (!parsed.analisisCpTp || !parsed.atp || !parsed.modulAjar) {
+        if (!parsed.analisisCpTp || !parsed.atp || (!parsed.modulAjar && !parsed.modulAjarList)) {
           throw new Error("Data perangkat belum lengkap. Pastikan seluruh jawaban JSON AI sudah tersalin.");
         }
 
         currentMeta = meta;
         currentData = parsed;
+        currentModulIndex = 0;
 
         historyDocs.unshift({ id: Date.now(), meta, data: parsed, createdAt: new Date().toLocaleDateString("id-ID") });
         localStorage.setItem("mp_history_v6", JSON.stringify(historyDocs.slice(0, 20)));
@@ -839,7 +900,6 @@ STRUKTUR JSON WAJIB:
     }
 
     function headerHtml(judulDok, mode = "default") {
-      // mode: "default" (sesuai pilihan), "tahunan" (Ganjil (1) dan Genap (2)), "modul"
       const logoCell = school.logoDataUrl
         ? `<td width="13%" style="text-align:center;"><img src="${school.logoDataUrl}" style="max-height:66px; max-width:66px; margin:0 auto;" /></td>`
         : "";
@@ -892,6 +952,11 @@ STRUKTUR JSON WAJIB:
           </tr>
         </table>`;
     }
+
+    window.selectModul = function(idx) {
+      currentModulIndex = idx;
+      renderDocTab("modul");
+    };
 
     function renderDocTab(tab) {
       currentTab = tab;
@@ -1032,17 +1097,34 @@ STRUKTUR JSON WAJIB:
         html += `<table><thead>${head1}${head2}</thead><tbody>${bodyRows}</tbody></table>` + signatureHtml();
       }
 
-      // 7. MODUL AJAR LENGKAP
+      // 7. MODUL AJAR LENGKAP (MENDUKUNG MULTI MODUL PER MATERI)
       if (tab === "modul") {
-        const m = d.modulAjar;
-        html += headerHtml("MODUL AJAR", "modul");
+        const modulList = getModulList();
+        if (currentModulIndex >= modulList.length) currentModulIndex = 0;
+        const m = modulList[currentModulIndex];
+        const jmlPertemuan = Number(m.jumlahPertemuan || (Array.isArray(m.pertemuan) ? m.pertemuan.length : currentMeta.jumlahPertemuan));
+        const alokasiJpModul = Number(m.alokasiJp || (jmlPertemuan * currentMeta.jpPerPertemuan));
+        const semModul = m.semester || currentMeta.semester;
+
+        if (modulList.length > 1) {
+          html += `<div class="no-print mb-4 p-3 bg-blue-50 border border-blue-200 rounded-xl flex flex-wrap gap-2 items-center" style="font-family:'Plus Jakarta Sans',sans-serif;">
+            <span class="text-xs font-extrabold text-blue-900 mr-1">Pilih Modul Ajar (${modulList.length} Materi):</span>
+            ${modulList.map((mod, idx) => `
+              <button type="button" onclick="selectModul(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${idx === currentModulIndex ? 'bg-blue-700 text-white shadow' : 'bg-white text-blue-800 border border-blue-200 hover:bg-blue-100'}">
+                Modul ${idx + 1} (${mod.jumlahPertemuan || (mod.pertemuan ? mod.pertemuan.length : '-')} Pert.)
+              </button>
+            `).join("")}
+          </div>`;
+        }
+
+        html += headerHtml(`MODUL AJAR ${modulList.length > 1 ? `— ${currentModulIndex + 1} (${m.materiPokok || ""})` : ""}`, "modul");
         html += `
           <div class="font-bold text-sm uppercase mt-2">INFORMASI UMUM</div>
           <table class="no-border text-sm mb-3">
             <tr><td width="24%">Nama Sekolah</td><td width="3%">:</td><td>${school.namaSekolah || "-"}</td></tr>
             <tr><td>Mata Pelajaran</td><td>:</td><td>${currentMeta.mapel}</td></tr>
-            <tr><td>Fase/Kelas/Semester</td><td>:</td><td>${currentMeta.kelas} / ${currentMeta.semester}</td></tr>
-            <tr><td>Alokasi Waktu</td><td>:</td><td>${currentMeta.jumlahPertemuan} Pertemuan (${currentMeta.jumlahPertemuan * currentMeta.jpPerPertemuan} x ${currentMeta.durasiJp} Menit)</td></tr>
+            <tr><td>Fase/Kelas/Semester</td><td>:</td><td>${currentMeta.kelas} / ${semModul}</td></tr>
+            <tr><td>Alokasi Waktu</td><td>:</td><td>${jmlPertemuan} Pertemuan (${alokasiJpModul} JP x ${currentMeta.durasiJp} Menit)</td></tr>
             <tr><td>Materi Pokok</td><td>:</td><td>${m.materiPokok || "-"}</td></tr>
             <tr><td>Guru Mapel</td><td>:</td><td>${school.namaGuru || "-"}</td></tr>
           </table>
@@ -1199,7 +1281,7 @@ STRUKTUR JSON WAJIB:
       });
     }
 
-    async function createDocxFile(type) {
+    async function createDocxFile(type, specificModulIndex = null) {
       const {
         Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
         WidthType, AlignmentType, ShadingType, BorderStyle, ImageRun,
@@ -1535,76 +1617,90 @@ STRUKTUR JSON WAJIB:
           rows: [new TableRow({ tableHeader: true, children: rowHead1 }), new TableRow({ tableHeader: true, children: rowHead2 }), ...promesRows]
         }));
       } else if (type === "modul") {
-        const m = currentData.modulAjar;
-        children.push(
-          pText("MODUL AJAR", { align: AlignmentType.CENTER, bold: true, size: 26, before: 10, after: 100 }),
-          pText("INFORMASI UMUM", { bold: true, size: 22 }),
-          new Table({
-            width: { size: totalTableWidthDxa, type: WidthType.DXA },
-            borders: noBorder,
-            rows: [
-              ["Nama Sekolah", school.namaSekolah || "-"],
-              ["Mata Pelajaran", currentMeta.mapel],
-              ["Fase/Kelas/Semester", `${currentMeta.kelas} / ${currentMeta.semester}`],
-              ["Alokasi Waktu", `${currentMeta.jumlahPertemuan} Pertemuan (${currentMeta.jumlahPertemuan * currentMeta.jpPerPertemuan} x ${currentMeta.durasiJp} Menit)`],
-              ["Materi Pokok", m.materiPokok || "-"],
-              ["Guru Mapel", school.namaGuru || "-"]
-            ].map(([k, v]) => new TableRow({
-              children: [
-                new TableCell({ width: { size: Math.round(0.25 * totalTableWidthDxa), type: WidthType.DXA }, children: [pText(k, { bold: true, size: 20, before: 5, after: 5 })] }),
-                new TableCell({ width: { size: Math.round(0.03 * totalTableWidthDxa), type: WidthType.DXA }, children: [pText(":", { size: 20, before: 5, after: 5 })] }),
-                new TableCell({ width: { size: Math.round(0.72 * totalTableWidthDxa), type: WidthType.DXA }, children: [pText(v, { size: 20, before: 5, after: 5 })] })
-              ]
-            }))
-          })
-        );
+        const allModuls = getModulList();
+        const modulsToExport = specificModulIndex !== null && allModuls[specificModulIndex]
+          ? [allModuls[specificModulIndex]]
+          : allModuls;
 
-        const sections = [
-          ["DIMENSI PROFIL LULUSAN", m.profilLulusan],
-          ["IDENTIFIKASI PESERTA DIDIK", `Target: ${m.targetPesertaDidik || "-"} | Jumlah: ${m.jumlahSiswa || "-"}`],
-          ["MODEL, PENDEKATAN, DAN METODE", `${currentMeta.model} — ${currentMeta.kurikulum}`],
-          ["SARANA DAN PRASARANA", m.saranaPrasarana],
-          ["IDENTIFIKASI KONDISI AWAL PESERTA DIDIK", m.kondisiAwal],
-          ["CAPAIAN PEMBELAJARAN (CP)", currentData.cpUtama || currentMeta.cpInput],
-          ["TUJUAN PEMBELAJARAN (TP)", (currentData.atp || []).map(t => `• [${t.kodeTp}] ${t.tp}`).join("\n")],
-          ["INDIKATOR KETERCAPAIAN TUJUAN PEMBELAJARAN (IKTP)", (currentData.iktp || []).map(k => `[${k.kodeTp}]: ${Array.isArray(k.indikator) ? k.indikator.join("; ") : k.indikator}`).join("\n")],
-          ["INTERDISIPLINER", m.interdisipliner],
-          ["PEMAHAMAN BERMAKNA", m.pemahamanBermakna],
-          ["PERTANYAAN PEMANTIK", (m.pertanyaanPemantik || []).map((q, i) => `${i + 1}. ${q}`).join("\n")],
-          ["ASESMEN", `• Diagnostik: ${m.asesmen?.diagnostik || "-"}\n• Formatif: ${m.asesmen?.formatif || "-"}\n• Sumatif: ${m.asesmen?.sumatif || "-"}`],
-          ["PENDEKATAN DEEP LEARNING", `• Mindful: ${m.deepLearning?.mindful || "-"}\n• Meaningful: ${m.deepLearning?.meaningful || "-"}\n• Joyful: ${m.deepLearning?.joyful || "-"}`]
-        ];
-        sections.forEach(([h, body]) => {
-          children.push(pText(h, { bold: true, size: 21, before: 80, after: 20 }));
-          String(body || "-").split("\n").forEach(line => children.push(pText(line, { size: 20, before: 5, after: 20 })));
-        });
+        modulsToExport.forEach((m, modIdx) => {
+          const realNo = specificModulIndex !== null ? (specificModulIndex + 1) : (modIdx + 1);
+          const jmlPertemuan = Number(m.jumlahPertemuan || (Array.isArray(m.pertemuan) ? m.pertemuan.length : currentMeta.jumlahPertemuan));
+          const alokasiJpModul = Number(m.alokasiJp || (jmlPertemuan * currentMeta.jpPerPertemuan));
+          const semModul = m.semester || currentMeta.semester;
+          const judulModul = modulsToExport.length > 1 || specificModulIndex !== null
+            ? `MODUL AJAR ${realNo} — ${String(m.materiPokok || "").toUpperCase()}`
+            : "MODUL AJAR";
 
-        children.push(pText("LANGKAH-LANGKAH PEMBELAJARAN", { bold: true, size: 22, before: 90, after: 40 }));
-        (m.pertemuan || []).forEach(p => {
-          const rowsPert = [
-            new TableRow({ tableHeader: true, cantSplit: true, children: [new TableCell({ columnSpan: 3, width: { size: totalTableWidthDxa, type: WidthType.DXA }, margins: cellMargin, shading: { type: ShadingType.CLEAR, fill: "D9E1F2" }, children: [pText(`PERTEMUAN ${p.pertemuanKe} — ${p.judul} (Kode TP: ${p.kodeTp || "-"})`, { bold: true, size: 20 })] })] }),
-            new TableRow({ cantSplit: true, children: [makeCell("Tujuan Pembelajaran", true, 22), makeCell(":", false, 3, true), makeCell(p.tpPertemuan, false, 75)] }),
-            new TableRow({ cantSplit: true, children: [makeCell("Pendahuluan", true, 22), makeCell(":", false, 3, true), makeCell(`${p.pendahuluan?.menit || 15} menit (${p.pendahuluan?.pilar || "Mindful"})`, true, 75, false, "FFFFFF")] }),
-            ...(p.pendahuluan?.langkah || []).map((s, i) => new TableRow({ cantSplit: true, children: [makeCell("", false, 22), makeCell(String(i + 1), false, 3, true), makeCell(s, false, 75)] })),
-            new TableRow({ cantSplit: true, children: [makeCell("Kegiatan Inti", true, 22), makeCell(":", false, 3, true), makeCell(`${p.inti?.menit || 60} menit (${p.inti?.pilar || "Meaningful & Joyful"})`, true, 75, false, "FFFFFF")] }),
-            ...(p.inti?.langkah || []).map((s, i) => new TableRow({ cantSplit: true, children: [makeCell("", false, 22), makeCell(String(i + 1), false, 3, true), makeCell(s, false, 75)] })),
-            new TableRow({ cantSplit: true, children: [makeCell("Penutup", true, 22), makeCell(":", false, 3, true), makeCell(`${p.penutup?.menit || 15} menit`, true, 75, false, "FFFFFF")] }),
-            ...(p.penutup?.langkah || []).map((s, i) => new TableRow({ cantSplit: true, children: [makeCell("", false, 22), makeCell(String(i + 1), false, 3, true), makeCell(s, false, 75)] }))
+          children.push(
+            pText(judulModul, { align: AlignmentType.CENTER, bold: true, size: 26, before: 10, after: 100, pageBreak: modIdx > 0 }),
+            pText("INFORMASI UMUM", { bold: true, size: 22 }),
+            new Table({
+              width: { size: totalTableWidthDxa, type: WidthType.DXA },
+              borders: noBorder,
+              rows: [
+                ["Nama Sekolah", school.namaSekolah || "-"],
+                ["Mata Pelajaran", currentMeta.mapel],
+                ["Fase/Kelas/Semester", `${currentMeta.kelas} / ${semModul}`],
+                ["Alokasi Waktu", `${jmlPertemuan} Pertemuan (${alokasiJpModul} JP x ${currentMeta.durasiJp} Menit)`],
+                ["Materi Pokok", m.materiPokok || "-"],
+                ["Guru Mapel", school.namaGuru || "-"]
+              ].map(([k, v]) => new TableRow({
+                children: [
+                  new TableCell({ width: { size: Math.round(0.25 * totalTableWidthDxa), type: WidthType.DXA }, children: [pText(k, { bold: true, size: 20, before: 5, after: 5 })] }),
+                  new TableCell({ width: { size: Math.round(0.03 * totalTableWidthDxa), type: WidthType.DXA }, children: [pText(":", { size: 20, before: 5, after: 5 })] }),
+                  new TableCell({ width: { size: Math.round(0.72 * totalTableWidthDxa), type: WidthType.DXA }, children: [pText(v, { size: 20, before: 5, after: 5 })] })
+                ]
+              }))
+            })
+          );
+
+          const sections = [
+            ["DIMENSI PROFIL LULUSAN", m.profilLulusan],
+            ["IDENTIFIKASI PESERTA DIDIK", `Target: ${m.targetPesertaDidik || "-"} | Jumlah: ${m.jumlahSiswa || "-"}`],
+            ["MODEL, PENDEKATAN, DAN METODE", `${currentMeta.model} — ${currentMeta.kurikulum}`],
+            ["SARANA DAN PRASARANA", m.saranaPrasarana],
+            ["IDENTIFIKASI KONDISI AWAL PESERTA DIDIK", m.kondisiAwal],
+            ["CAPAIAN PEMBELAJARAN (CP)", currentData.cpUtama || currentMeta.cpInput],
+            ["TUJUAN PEMBELAJARAN (TP)", (currentData.atp || []).map(t => `• [${t.kodeTp}] ${t.tp}`).join("\n")],
+            ["INDIKATOR KETERCAPAIAN TUJUAN PEMBELAJARAN (IKTP)", (currentData.iktp || []).map(k => `[${k.kodeTp}]: ${Array.isArray(k.indikator) ? k.indikator.join("; ") : k.indikator}`).join("\n")],
+            ["INTERDISIPLINER", m.interdisipliner],
+            ["PEMAHAMAN BERMAKNA", m.pemahamanBermakna],
+            ["PERTANYAAN PEMANTIK", (m.pertanyaanPemantik || []).map((q, i) => `${i + 1}. ${q}`).join("\n")],
+            ["ASESMEN", `• Diagnostik: ${m.asesmen?.diagnostik || "-"}\n• Formatif: ${m.asesmen?.formatif || "-"}\n• Sumatif: ${m.asesmen?.sumatif || "-"}`],
+            ["PENDEKATAN DEEP LEARNING", `• Mindful: ${m.deepLearning?.mindful || "-"}\n• Meaningful: ${m.deepLearning?.meaningful || "-"}\n• Joyful: ${m.deepLearning?.joyful || "-"}`]
           ];
-          children.push(new Table({ width: { size: totalTableWidthDxa, type: WidthType.DXA }, borders: tableBorders, rows: rowsPert }), new Paragraph({ text: "" }));
-        });
+          sections.forEach(([h, body]) => {
+            children.push(pText(h, { bold: true, size: 21, before: 80, after: 20 }));
+            String(body || "-").split("\n").forEach(line => children.push(pText(line, { size: 20, before: 5, after: 20 })));
+          });
 
-        const endSections = [
-          ["DIFERENSIASI PEMBELAJARAN", `• Konten: ${m.diferensiasi?.konten || "-"}\n• Proses: ${m.diferensiasi?.proses || "-"}\n• Produk: ${m.diferensiasi?.produk || "-"}`],
-          ["PENGAYAAN", m.pengayaan],
-          ["REMEDIAL", m.remedial],
-          ["REFLEKSI PESERTA DIDIK DAN GURU", `• Refleksi Guru: ${m.refleksiGuru || "-"}\n• Refleksi Peserta Didik: ${m.refleksiSiswa || "-"}`],
-          ["GLOSARIUM", (m.glosarium || []).map(g => `${g.istilah} = ${g.definisi}`).join("\n")],
-          ["DAFTAR PUSTAKA", (m.daftarPustaka || []).join("\n")]
-        ];
-        endSections.forEach(([h, body]) => {
-          children.push(pText(h, { bold: true, size: 21, before: 80, after: 20 }));
-          String(body || "-").split("\n").forEach(line => children.push(pText(line, { size: 20, before: 5, after: 20 })));
+          children.push(pText("LANGKAH-LANGKAH PEMBELAJARAN", { bold: true, size: 22, before: 90, after: 40 }));
+          (m.pertemuan || []).forEach(p => {
+            const rowsPert = [
+              new TableRow({ tableHeader: true, cantSplit: true, children: [new TableCell({ columnSpan: 3, width: { size: totalTableWidthDxa, type: WidthType.DXA }, margins: cellMargin, shading: { type: ShadingType.CLEAR, fill: "D9E1F2" }, children: [pText(`PERTEMUAN ${p.pertemuanKe} — ${p.judul} (Kode TP: ${p.kodeTp || "-"})`, { bold: true, size: 20 })] })] }),
+              new TableRow({ cantSplit: true, children: [makeCell("Tujuan Pembelajaran", true, 22), makeCell(":", false, 3, true), makeCell(p.tpPertemuan, false, 75)] }),
+              new TableRow({ cantSplit: true, children: [makeCell("Pendahuluan", true, 22), makeCell(":", false, 3, true), makeCell(`${p.pendahuluan?.menit || 15} menit (${p.pendahuluan?.pilar || "Mindful"})`, true, 75, false, "FFFFFF")] }),
+              ...(p.pendahuluan?.langkah || []).map((s, i) => new TableRow({ cantSplit: true, children: [makeCell("", false, 22), makeCell(String(i + 1), false, 3, true), makeCell(s, false, 75)] })),
+              new TableRow({ cantSplit: true, children: [makeCell("Kegiatan Inti", true, 22), makeCell(":", false, 3, true), makeCell(`${p.inti?.menit || 60} menit (${p.inti?.pilar || "Meaningful & Joyful"})`, true, 75, false, "FFFFFF")] }),
+              ...(p.inti?.langkah || []).map((s, i) => new TableRow({ cantSplit: true, children: [makeCell("", false, 22), makeCell(String(i + 1), false, 3, true), makeCell(s, false, 75)] })),
+              new TableRow({ cantSplit: true, children: [makeCell("Penutup", true, 22), makeCell(":", false, 3, true), makeCell(`${p.penutup?.menit || 15} menit`, true, 75, false, "FFFFFF")] }),
+              ...(p.penutup?.langkah || []).map((s, i) => new TableRow({ cantSplit: true, children: [makeCell("", false, 22), makeCell(String(i + 1), false, 3, true), makeCell(s, false, 75)] }))
+            ];
+            children.push(new Table({ width: { size: totalTableWidthDxa, type: WidthType.DXA }, borders: tableBorders, rows: rowsPert }), new Paragraph({ text: "" }));
+          });
+
+          const endSections = [
+            ["DIFERENSIASI PEMBELAJARAN", `• Konten: ${m.diferensiasi?.konten || "-"}\n• Proses: ${m.diferensiasi?.proses || "-"}\n• Produk: ${m.diferensiasi?.produk || "-"}`],
+            ["PENGAYAAN", m.pengayaan],
+            ["REMEDIAL", m.remedial],
+            ["REFLEKSI PESERTA DIDIK DAN GURU", `• Refleksi Guru: ${m.refleksiGuru || "-"}\n• Refleksi Peserta Didik: ${m.refleksiSiswa || "-"}`],
+            ["GLOSARIUM", (m.glosarium || []).map(g => `${g.istilah} = ${g.definisi}`).join("\n")],
+            ["DAFTAR PUSTAKA", (m.daftarPustaka || []).join("\n")]
+          ];
+          endSections.forEach(([h, body]) => {
+            children.push(pText(h, { bold: true, size: 21, before: 80, after: 20 }));
+            String(body || "-").split("\n").forEach(line => children.push(pText(line, { size: 20, before: 5, after: 20 })));
+          });
         });
       } else if (type === "lkpd") {
         addMetaBlock("LEMBAR KERJA PESERTA DIDIK (LKPD)", false);
@@ -1788,14 +1884,24 @@ STRUKTUR JSON WAJIB:
         ["alokasi", "4_ANALISIS_ALOKASI_WAKTU_1_TAHUN.docx"],
         ["prota", "5_PROGRAM_TAHUNAN_PROTA_1_TAHUN.docx"],
         ["promes", "6_PROGRAM_SEMESTER_PROMES.docx"],
-        ["modul", "7_MODUL_AJAR_LENGKAP.docx"],
         ["lkpd", "8_LKPD_BERILUSTRASI.docx"]
       ];
       for (const [t, name] of files) {
         zip.file(name, await createDocxFile(t));
       }
+
+      const moduls = getModulList();
+      if (moduls.length > 1) {
+        for (let i = 0; i < moduls.length; i++) {
+          const safeTitle = String(moduls[i].materiPokok || `Materi_${i + 1}`).replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 40);
+          zip.file(`7_${i + 1}_MODUL_AJAR_${safeTitle}.docx`, await createDocxFile("modul", i));
+        }
+      } else {
+        zip.file("7_MODUL_AJAR_LENGKAP.docx", await createDocxFile("modul"));
+      }
+
       const content = await zip.generateAsync({ type: "blob" });
-      window.saveAs(content, `Perangkat_Lengkap_8_Dokumen_${currentMeta.mapel.replace(/\s+/g, "_")}.zip`);
+      window.saveAs(content, `Perangkat_Lengkap_${currentMeta.mapel.replace(/\s+/g, "_")}.zip`);
     });
 
     // =========================================================================
@@ -1810,6 +1916,9 @@ STRUKTUR JSON WAJIB:
       grid.innerHTML = "";
       historyDocs.forEach((item, idx) => {
         const div = document.createElement("div");
+        const jmlMod = Array.isArray(item.data?.modulAjarList) && item.data.modulAjarList.length > 0
+          ? item.data.modulAjarList.length
+          : 1;
         div.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2";
         div.innerHTML = `
           <div class="flex justify-between items-center">
@@ -1817,14 +1926,15 @@ STRUKTUR JSON WAJIB:
             <span class="text-[11px] text-slate-400">${item.createdAt}</span>
           </div>
           <div class="font-extrabold text-sm text-slate-900">${item.meta.mapel} — ${item.meta.kelas}</div>
-          <div class="text-xs text-slate-500">PROTA 1 Tahun • Modul ${item.meta.semester} (${item.meta.jumlahPertemuan} Pertemuan)</div>
+          <div class="text-xs text-slate-500">PROTA 1 Tahun • ${jmlMod} Modul Ajar (${item.meta.semester})</div>
           <div class="flex gap-2 pt-2">
-            <button class="btn-open flex-1 bg-blue-700 text-white text-xs font-bold py-2 rounded-lg">Buka 8 Dokumen</button>
+            <button class="btn-open flex-1 bg-blue-700 text-white text-xs font-bold py-2 rounded-lg">Buka Dokumen</button>
             <button class="btn-del bg-red-50 text-red-600 text-xs font-bold px-3 py-2 rounded-lg">Hapus</button>
           </div>`;
         div.querySelector(".btn-open").addEventListener("click", () => {
           currentMeta = item.meta;
           currentData = item.data;
+          currentModulIndex = 0;
           renderDocTab("analisis");
           switchMainView("hasil");
         });
